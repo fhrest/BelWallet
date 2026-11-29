@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A2A22">
+<title>BelWallet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E6EBE7;
+  --bg-warm:#F3F0E9;
+  --surface:#FFFFFF;
+  --surface-2:#F5F7F5;
+  --ink:#10221B;
+  --ink-2:#3D4F48;
+  --ink-3:#74847E;
+  --pine:#0E3B30;
+  --pine-2:#165544;
+  --pine-deep:#08221C;
+  --mint:#17A56F;
+  --mint-2:#D5F2E6;
+  --gold:#C4A056;
+  --gold-2:#F3E7C9;
+  --coral:#D14F38;
+  --coral-2:#FDE6E1;
+  --line:rgba(16,34,27,.09);
+  --line-2:rgba(16,34,27,.14);
+  --shadow:0 8px 28px rgba(16,34,27,.08),0 1px 2px rgba(16,34,27,.05);
+  --shadow-lg:0 22px 50px rgba(16,34,27,.18);
+  --font:Onest,"PT Sans","Noto Sans","Segoe UI",sans-serif;
+  --display:Unbounded,Onest,"Segoe UI",sans-serif;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-bot:env(safe-area-inset-bottom, 0px);
+  --nav-h:64px;
+  --sidebar-w:220px;
+  --fs-xs:clamp(10px,.25vw + 9px,12px);
+  --fs-sm:clamp(12px,.3vw + 11px,14px);
+  --fs-md:clamp(13px,.35vw + 12px,16px);
+  --fs-lg:clamp(18px,1vw + 14px,26px);
+  --fs-xl:clamp(22px,1.4vw + 14px,34px);
+  --fs-display:clamp(28px,2.2vw + 16px,48px);
+  --fs-spend:clamp(22px,1.2vw + 14px,36px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow-x:hidden;}
+body{
+  font-family:var(--font);
+  font-size:var(--fs-md);
+  color:var(--ink);
+  background:var(--bg);
+  overflow-x:hidden;
+  overflow-y:hidden;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+img,svg,canvas,video{max-width:100%;display:block}
+input,textarea,select{font-size:16px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ===== App shell ===== */
+.app{
+  min-height:100dvh;
+  height:100dvh;
+  height:100svh;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  position:relative;
+  overflow:hidden;
+  max-width:100%;
+}
+.workspace{
+  flex:1;
+  min-width:0;
+  min-height:0;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+.screens{flex:1;min-height:0;min-width:0;position:relative;}
+.screen{
+  display:none;
+  height:100%;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding-bottom:calc(var(--nav-h) + var(--safe-bot) + 16px);
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.screen.active{display:block}
+
+/* ===== Navigation (bottom bar on mobile) ===== */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  height:calc(var(--nav-h) + var(--safe-bot));
+  padding:6px 6px calc(8px + var(--safe-bot));
+  display:flex;align-items:stretch;justify-content:space-around;
+  background:linear-gradient(to top, rgba(243,241,233,.97) 60%, rgba(243,241,233,.88));
+  backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+}
+.nav-brand,.nav-extra{display:none}
+.nav-main{display:flex;flex:1;align-items:stretch;justify-content:space-around;min-width:0}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:4px 2px;color:var(--ink-3);
+  font-size:var(--fs-xs);font-weight:600;letter-spacing:.01em;
+  transition:color .2s ease, transform .12s ease, background .2s ease;
+  min-width:0;
+  white-space:nowrap;
+}
+.tab svg{width:24px;height:24px;flex-shrink:0}
+.tab .ico{position:relative;width:24px;height:24px;flex-shrink:0}
+.tab .ico svg{position:absolute;inset:0;transition:opacity .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),filter .2s cubic-bezier(.2,0,0,1)}
+.tab .ico .fill{opacity:0;transform:scale(.25);filter:blur(4px)}
+.tab.active{color:var(--pine)}
+.tab.active .ico .line{opacity:0;transform:scale(.25);filter:blur(4px)}
+.tab.active .ico .fill{opacity:1;transform:scale(1);filter:blur(0)}
+.tab:active{transform:scale(.96)}
+.tab-pay{flex:0 0 56px;margin-top:-16px}
+.tab-pay .pay-btn{
+  width:52px;height:52px;border-radius:18px;
+  background:linear-gradient(160deg,var(--pine-2),var(--pine-deep));
+  color:#F4F1EA;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(14,59,48,.35), inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .12s ease;
+}
+.tab-pay:active .pay-btn{transform:scale(.96)}
+.tab-pay.active .pay-btn{box-shadow:0 10px 24px rgba(14,59,48,.35),0 0 0 3px #F3F0E9,0 0 0 5px var(--gold)}
+.tab-pay .tab-label{display:none}
+
+/* ===== Hero / typography ===== */
+.hero{
+  background:
+    radial-gradient(500px 220px at 100% -20%, rgba(196,160,86,.28), transparent 50%),
+    radial-gradient(400px 180px at -10% 120%, rgba(23,165,111,.2), transparent 50%),
+    linear-gradient(165deg,#15483B 0%, #0C2F27 58%, #081C18 100%);
+  color:#F4F1EA;
+  padding:calc(16px + var(--safe-top)) 20px 28px;
+  border-radius:0 0 28px 28px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";
+  position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><path d='M0 40h80M40 0v80' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1'/><path d='M0 20h80M0 60h80M20 0v80M60 0v80' stroke='%23ffffff' stroke-opacity='.03' stroke-width='1'/></svg>");
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-name{font-family:var(--display);font-weight:600;font-size:clamp(16px,.4vw + 14px,20px);letter-spacing:-.03em}
+.logo{width:32px;height:32px;flex-shrink:0;max-width:none}
+.icon-btn{
+  width:40px;height:40px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.08);
+  color:inherit;
+  position:relative;
+  transition:transform .12s ease, background .2s ease;
+}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn .dot{
+  position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;
+  background:var(--coral);box-shadow:0 0 0 2px #0C2F27;
+}
+.hero .icon-btn{color:#F4F1EA}
+.page-head .icon-btn{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+.bal-label{margin-top:22px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,241,234,.62);font-weight:600;position:relative;z-index:1}
+.bal-value{
+  font-family:var(--display);font-weight:600;
+  font-size:var(--fs-display);letter-spacing:-.04em;line-height:1.1;
+  margin-top:4px;position:relative;z-index:1;
+}
+.bal-value small{font-size:clamp(14px,.6vw + 12px,20px);margin-left:4px;opacity:.7;letter-spacing:0;font-weight:500}
+.currencies{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative;z-index:1}
+.curr-pill{
+  padding:6px 10px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.04em;
+  color:rgba(244,241,234,.7);
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);
+  transition:background .2s ease,color .2s ease,transform .12s ease;
+}
+.curr-pill:active{transform:scale(.96)}
+.curr-pill.on{background:#F4F1EA;color:var(--pine);border-color:transparent}
+
+/* ===== Page heads (inner screens) ===== */
+.page-head{
+  padding:calc(16px + var(--safe-top)) 20px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+}
+.page-head h1{
+  font-family:var(--display);font-weight:600;font-size:var(--fs-xl);letter-spacing:-.04em;
+}
+.page-sub{padding:0 20px 12px;color:var(--ink-3);font-size:var(--fs-sm);line-height:1.45}
+
+/* ===== Spend widget ===== */
+.spend-card{
+  margin:-22px 16px 0;
+  background:var(--surface);
+  border-radius:22px;
+  padding:16px 16px 14px;
+  box-shadow:var(--shadow);
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:1fr auto;
+  gap:8px 12px;align-items:center;
+  transition:transform .12s ease;
+}
+.spend-card:active{transform:scale(.99)}
+.spend-kicker{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.spend-amt{font-family:var(--display);font-weight:600;font-size:var(--fs-spend);letter-spacing:-.03em;color:var(--pine)}
+.spend-amt small{font-size:13px;margin-left:3px;font-weight:500;opacity:.6}
+.spend-meta{grid-column:1/-1;font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spend-meta .link{color:var(--pine-2);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+/* ===== Sections / cards stack ===== */
+.block{padding:18px 16px 0}
+#screen-home .block:last-of-type{padding-bottom:76px}
+.block-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.block-h h2{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.block-h .more{font-size:12px;font-weight:600;color:var(--pine-2)}
+
+.stack-wrap{position:relative;height:196px;margin-top:2px;touch-action:pan-y}
+.stack{
+  position:relative;height:168px;
+}
+.bank-card{
+  position:absolute;left:0;right:0;top:0;
+  height:156px;border-radius:24px;
+  padding:18px 20px 16px;
+  color:#F7F3EA;
+  overflow:hidden;
+  box-shadow:0 16px 32px rgba(16,34,27,.18);
+  transition:transform .45s cubic-bezier(.2,0,0,1), opacity .45s cubic-bezier(.2,0,0,1), box-shadow .45s ease;
+  will-change:transform;
+  user-select:none;
+}
+.bank-card .shine{
+  position:absolute;inset:-40%;
+  background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 45%, transparent 60%);
+  transform:translateX(-30%);
+  pointer-events:none;
+}
+.bank-card.is-front .shine{animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{
+  0%,30%{transform:translateX(-40%) rotate(10deg)}
+  70%,100%{transform:translateX(40%) rotate(10deg)}
+}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.card-bank{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.02em}
+.card-kind{font-size:11px;opacity:.72;margin-top:3px;letter-spacing:.04em;text-transform:uppercase}
+.chip{
+  width:34px;height:24px;border-radius:5px;
+  background:linear-gradient(135deg,#E8D7A0,#C4A056 45%,#8C6E2C);
+  position:relative;overflow:hidden;
+  box-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.chip::before,.chip::after{
+  content:"";position:absolute;background:rgba(80,50,10,.25);
+}
+.chip::before{left:0;right:0;top:10px;height:1px}
+.chip::after{top:0;bottom:0;left:16px;width:1px}
+.card-bottom{position:absolute;left:20px;right:20px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end}
+.card-no{font-size:13px;letter-spacing:.14em;opacity:.85}
+.card-bal{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.03em;text-align:right}
+.card-bal span{display:block;font-family:var(--font);font-size:11px;opacity:.7;letter-spacing:0;font-weight:500;margin-top:2px}
+.stack-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.stack-dots i{width:6px;height:6px;border-radius:50%;background:var(--line-2);display:block;transition:width .25s ease,background .25s ease}
+.stack-dots i.on{width:16px;border-radius:4px;background:var(--pine)}
+
+/* ===== Operations ===== */
+.ops{display:flex;flex-direction:column;gap:6px}
+.op,.ad-card{
+  background:var(--surface);
+  border-radius:18px;
+  padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 1px 0 var(--line);
+  transition:transform .12s ease;
+}
+.op:active{transform:scale(.98)}
+.op-ic{
+  width:42px;height:42px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.op-ic svg{width:20px;height:20px}
+.op-body{flex:1;min-width:0}
+.op-title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-sub{font-size:12px;color:var(--ink-3);margin-top:2px}
+.op-amt{font-weight:700;font-size:14px;white-space:nowrap}
+.op-amt.in{color:var(--mint)}
+.op-amt.out{color:var(--ink)}
+
+.ad-card{
+  background:linear-gradient(180deg,#FBF8F1,#F4EFE4);
+  border:1px solid rgba(196,160,86,.28);
+  align-items:flex-start;
+  gap:10px;
+}
+.ad-card .ad-mark{
+  font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold);background:rgba(196,160,86,.14);
+  padding:3px 6px;border-radius:6px;
+}
+.ad-card .ad-title{font-weight:700;font-size:13px;margin-top:4px}
+.ad-card .ad-text{font-size:12px;color:var(--ink-2);line-height:1.4;margin-top:2px}
+.ad-card .ad-cta{font-size:12px;font-weight:700;color:var(--pine-2);margin-top:8px}
+.ad-info{margin-left:auto;color:var(--ink-3);width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ===== FAB ===== */
+.fab[hidden]{display:none !important}
+.fab{
+  position:fixed;right:16px;bottom:calc(var(--nav-h) + var(--safe-bot) + 12px);
+  z-index:45;
+  width:58px;height:58px;border-radius:20px;
+  background:linear-gradient(160deg,var(--gold),#A6853A);
+  color:#1A1508;
+  box-shadow:0 12px 28px rgba(164,128,40,.35);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s ease;
+}
+.fab:active{transform:scale(.96)}
+.fab svg{width:26px;height:26px}
+
+/* ===== Sheets / overlays ===== */
+.backdrop{
+  position:fixed;inset:0;z-index:90;
+  background:rgba(8,20,16,.46);
+  opacity:0;pointer-events:none;
+  transition:opacity .28s ease;
+}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:91;
+  background:var(--bg-warm);
+  border-radius:28px 28px 0 0;
+  padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));
+  transform:translateY(110%);
+  transition:transform .36s cubic-bezier(.2,0,0,1);
+  max-height:88%;
+  overflow:auto;
+  box-shadow:var(--shadow-lg);
+}
+.sheet.show{transform:translateY(0)}
+.sheet-handle{width:40px;height:4px;border-radius:4px;background:var(--line-2);margin:4px auto 14px}
+.sheet h3{font-family:var(--display);font-size:20px;letter-spacing:-.03em;margin-bottom:14px}
+.sheet.center, .modal{
+  position:fixed;left:16px;right:16px;top:50%;z-index:91;
+  background:var(--bg-warm);
+  border-radius:24px;
+  padding:20px;
+  transform:translateY(20px) translateY(-50%) scale(.98);
+  opacity:0;pointer-events:none;
+  transition:transform .32s cubic-bezier(.2,0,0,1), opacity .28s ease;
+  box-shadow:var(--shadow-lg);
+  max-height:80%;
+  overflow:auto;
+}
+.modal.show{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.field input,.field textarea,.field select{
+  width:100%;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;outline:none;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--pine-2);
+  box-shadow:0 0 0 3px rgba(22,85,68,.15);
+}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cat-chip{
+  padding:8px 12px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:12px;font-weight:600;
+  transition:background .2s ease,color .2s ease,transform .12s ease;
+}
+.cat-chip:active{transform:scale(.96)}
+.cat-chip.on{background:var(--pine);color:#F4F1EA;border-color:var(--pine)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:50px;border-radius:16px;
+  font-weight:700;font-size:15px;
+  transition:transform .12s ease, background .2s ease, opacity .2s ease;
+}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--pine);color:#F4F1EA}
+.btn-gold{background:linear-gradient(160deg,var(--gold),#A6853A);color:#1A1508}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn-danger{background:var(--coral-2);color:var(--coral)}
+.btn-row{display:flex;gap:8px;margin-top:8px}
+.btn-row .btn{flex:1}
+
+/* ===== Push ===== */
+.push{
+  position:fixed;left:14px;right:14px;top:calc(12px + var(--safe-top));z-index:100;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(16px);
+  border-radius:20px;
+  padding:12px 14px;
+  box-shadow:var(--shadow-lg);
+  display:flex;gap:12px;align-items:flex-start;
+  transform:translateY(-140%);
+  opacity:0;
+  transition:transform .4s cubic-bezier(.2,0,0,1), opacity .35s ease;
+}
+.push.show{transform:translateY(0);opacity:1}
+.push-ic{width:36px;height:36px;border-radius:12px;background:var(--pine);color:#F4F1EA;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.push b{display:block;font-size:13px}
+.push p{font-size:12px;color:var(--ink-2);margin-top:2px;line-height:1.35}
+.push .hint{font-size:11px;color:var(--coral);margin-top:6px;font-weight:600}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-bot) + 16px);z-index:110;
+  max-width:calc(100vw - 32px);
+  transform:translateX(-50%) translateY(20px);
+  background:var(--pine-deep);color:#F4F1EA;
+  padding:10px 16px;border-radius:14px;
+  font-size:13px;font-weight:600;white-space:nowrap;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s ease, transform .3s cubic-bezier(.2,0,0,1);
+  box-shadow:var(--shadow-lg);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== Analytics ===== */
+.panel{
+  background:var(--surface);
+  border-radius:22px;
+  padding:16px;
+  margin:0 16px 12px;
+  box-shadow:var(--shadow);
+}
+.donut-box{display:flex;align-items:center;gap:16px}
+.donut-box svg{flex-shrink:0;overflow:visible}
+.donut-center-text{font-family:var(--display);font-weight:600;font-size:16px}
+.legend{flex:1;display:flex;flex-direction:column;gap:7px}
+.leg{display:flex;align-items:center;gap:8px;font-size:12px}
+.leg i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg span{flex:1;color:var(--ink-2)}
+.leg b{font-weight:700}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 16px 12px}
+.cmp{
+  background:var(--surface);border-radius:20px;padding:14px;
+  box-shadow:var(--shadow);
+}
+.cmp .k{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.cmp .v{font-family:var(--display);font-size:clamp(16px,.8vw + 14px,22px);letter-spacing:-.03em;margin:4px 0;overflow-wrap:anywhere}
+.cmp .d{font-size:12px;font-weight:600}
+.cmp .d.up{color:var(--coral)}
+.cmp .d.down{color:var(--mint)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:6px}
+.bar-col .bar{
+  width:100%;border-radius:8px 8px 3px 3px;
+  background:rgba(14,59,48,.15);
+  min-height:4px;
+  transition:height .5s cubic-bezier(.2,0,0,1);
+}
+.bar-col.on .bar{background:linear-gradient(180deg,var(--pine-2),var(--pine))}
+.bar-col .m{font-size:10px;color:var(--ink-3);font-weight:600}
+.limit{margin-bottom:12px}
+.limit:last-child{margin-bottom:0}
+.limit-h{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.limit-h small{color:var(--ink-3);font-weight:500}
+.track{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
+.track>i{display:block;height:100%;border-radius:99px;background:var(--mint);transition:width .45s cubic-bezier(.2,0,0,1)}
+.track.over>i{background:var(--coral)}
+
+/* ===== Loyalty ===== */
+.loyal-list{display:flex;flex-direction:column;gap:12px;padding:4px 16px 0}
+.loyal-card{
+  border-radius:22px;padding:18px 18px 16px;min-height:132px;
+  color:#F7F3EA;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);
+  text-align:left;width:100%;
+  transition:transform .12s ease;
+}
+.loyal-card:active{transform:scale(.98)}
+.loyal-card .brand-l{font-family:var(--display);font-size:22px;letter-spacing:-.03em}
+.loyal-card .sub-l{font-size:12px;opacity:.8;margin-top:4px}
+.loyal-card .bon{position:absolute;right:16px;bottom:14px;text-align:right}
+.loyal-card .bon b{display:block;font-family:var(--display);font-size:22px;letter-spacing:-.03em}
+.loyal-card .bon span{font-size:11px;opacity:.75}
+.bonus-strip{
+  margin:16px;background:var(--surface);border-radius:20px;padding:14px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:var(--shadow);
+}
+.bonus-strip .k{font-size:12px;color:var(--ink-3)}
+.bonus-strip .v{font-family:var(--display);font-size:22px;letter-spacing:-.03em}
+.geo-btn, .scan-btn{
+  margin:0 16px 10px;width:calc(100% - 32px);
+}
+
+/* barcode */
+.barcode-box{background:#fff;border-radius:16px;padding:16px;margin:8px 0 14px;text-align:center}
+.barcode-box svg{width:100%;height:80px}
+.barcode-box .code{font-family:var(--display);letter-spacing:.16em;font-size:12px;margin-top:8px;color:var(--ink-2)}
+
+/* ===== Pay / NFC ===== */
+.pay-stage{padding:0 20px 16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.nfc-ring{
+  width:168px;height:168px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;margin:4px 0 10px;
+}
+.nfc-ring .r{
+  position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(14,59,48,.18);
+  animation:pulse 2.4s ease-out infinite;
+}
+.nfc-ring .r:nth-child(2){animation-delay:.6s}
+.nfc-ring .r:nth-child(3){animation-delay:1.2s}
+@keyframes pulse{
+  0%{transform:scale(.7);opacity:.6}
+  100%{transform:scale(1.15);opacity:0}
+}
+.nfc-core{
+  width:80px;height:80px;border-radius:24px;
+  background:linear-gradient(160deg,var(--pine-2),var(--pine-deep));
+  color:#F4F1EA;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 16px 32px rgba(14,59,48,.28);
+  position:relative;z-index:1;
+  transition:transform .3s ease, background .3s ease;
+}
+.nfc-core.ok{background:linear-gradient(160deg,#1AA877,#0E3B30)}
+.pay-pick{width:100%;display:flex;flex-direction:column;gap:8px;margin:8px 0 16px}
+.pay-pick button{
+  text-align:left;padding:12px 14px;border-radius:16px;
+  background:var(--surface);display:flex;align-items:center;gap:12px;
+  border:2px solid transparent;
+  box-shadow:var(--shadow);
+  transition:border-color .2s ease, transform .12s ease;
+}
+.pay-pick button:active{transform:scale(.98)}
+.pay-pick button.on{border-color:var(--pine)}
+.pay-pick .mini{width:42px;height:28px;border-radius:6px;flex-shrink:0}
+.disclaimer{
+  font-size:12px;color:var(--ink-2);line-height:1.45;
+  background:var(--surface);border-radius:16px;padding:12px 14px;
+  text-align:left;
+}
+
+/* ===== Family / QR ===== */
+.qr-box{
+  background:#fff;border-radius:20px;padding:16px;
+  display:flex;flex-direction:column;align-items:center;
+  box-shadow:var(--shadow);margin-bottom:12px;
+}
+.qr-box canvas,.qr-box svg{width:min(200px,100%);height:auto;aspect-ratio:1}
+.qr-box .code{margin-top:8px;font-size:12px;color:var(--ink-3);letter-spacing:.08em}
+.member{
+  background:var(--surface);border-radius:18px;padding:14px;
+  margin-bottom:8px;box-shadow:var(--shadow);
+}
+.member-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ava{
+  width:40px;height:40px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:600;color:#F4F1EA;font-size:14px;
+}
+.shares{display:flex;flex-wrap:wrap;gap:6px}
+.share-tog{
+  font-size:11px;font-weight:600;padding:6px 10px;border-radius:999px;
+  background:var(--bg);color:var(--ink-2);border:1px solid transparent;
+}
+.share-tog.on{background:var(--mint-2);color:var(--pine);border-color:rgba(23,165,111,.25)}
+
+/* ===== Subs / settings ===== */
+.row{
+  background:var(--surface);border-radius:18px;padding:14px;
+  display:flex;align-items:flex-start;gap:12px;
+  box-shadow:var(--shadow);margin:0 16px 8px;
+  text-align:left;width:calc(100% - 32px);
+  transition:transform .12s ease;
+}
+button.row:active{transform:scale(.98)}
+.row-ic{
+  width:42px;height:42px;border-radius:14px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.row-body{flex:1;min-width:0}
+.row-title{font-weight:700;font-size:14px}
+.row-sub{font-size:12px;color:var(--ink-3);margin-top:2px;line-height:1.4}
+.row-right{text-align:right;font-weight:700;font-size:14px}
+.warn-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  margin-top:6px;padding:3px 8px;border-radius:999px;
+  font-size:11px;font-weight:700;
+}
+.warn-pill.price{background:var(--coral-2);color:var(--coral)}
+.warn-pill.idle{background:var(--gold-2);color:#7A5A14}
+
+.switch{
+  width:48px;height:28px;border-radius:99px;flex-shrink:0;
+  background:#C9D0CB;position:relative;
+  transition:background .2s ease;
+}
+.switch i{
+  position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);
+  transition:transform .22s cubic-bezier(.2,0,0,1);
+}
+.switch.on{background:var(--mint)}
+.switch.on i{transform:translateX(20px)}
+
+.menu-row .chev{color:var(--ink-3);margin-left:8px}
+
+/* ===== Onboarding ===== */
+.onboard{
+  position:fixed;inset:0;z-index:120;
+  background:var(--pine-deep);
+  color:#F4F1EA;
+  display:none;
+  flex-direction:column;
+  padding:calc(var(--safe-top) + 24px) 24px calc(32px + var(--safe-bot));
+}
+.onboard.show{display:flex}
+.on-slide{flex:1;display:none;flex-direction:column;justify-content:center}
+.on-slide.show{display:flex}
+.on-kicker{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.on-slide h2{font-family:var(--display);font-size:clamp(26px,6vw + 8px,40px);letter-spacing:-.04em;line-height:1.15;margin:12px 0 14px;max-width:22ch}
+.on-slide p{color:#C5D0CB;font-size:15px;line-height:1.55}
+.on-dots{display:flex;gap:6px;margin:20px 0}
+.on-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2)}
+.on-dots i.on{width:18px;border-radius:4px;background:var(--gold)}
+.consent{margin:8px 0;display:flex;gap:12px;align-items:flex-start}
+.consent p{font-size:13px;color:#C5D0CB;line-height:1.4}
+
+/* scan mock */
+.scanner{
+  position:fixed;inset:0;z-index:95;
+  background:#0A0C0B;
+  color:#fff;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+}
+.scanner.show{display:flex}
+.scanner h3{margin-top:calc(var(--safe-top) + 20px);font-family:var(--display)}
+.viewfinder{
+  width:min(260px, calc(100vw - 48px));height:auto;aspect-ratio:1;margin:40px auto 20px;
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:24px;position:relative;overflow:hidden;
+}
+.viewfinder::after{
+  content:"";position:absolute;left:0;right:0;height:2px;
+  background:var(--mint);box-shadow:0 0 12px var(--mint);
+  animation:scan 2s ease-in-out infinite;
+}
+@keyframes scan{0%{top:10%}100%{top:90%}}
+.vf-corners span{position:absolute;width:22px;height:22px;border:color var(--gold)}
+
+.note-card{
+  margin:0 16px 12px;padding:12px 14px;border-radius:16px;
+  background:var(--gold-2);color:#5C4714;font-size:12px;line-height:1.45;
+}
+
+/* more screen tiles */
+.tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 16px}
+.tile{
+  background:var(--surface);border-radius:22px;padding:16px;
+  text-align:left;box-shadow:var(--shadow);
+  min-height:112px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .12s ease;
+}
+.tile:active{transform:scale(.96)}
+.tile .tic{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.tile b{font-size:14px;font-weight:700;display:block;margin-top:12px}
+.tile span{font-size:11px;color:var(--ink-3)}
+
+.demo-box{
+  margin:8px 16px 16px;padding:14px;border-radius:20px;
+  background:var(--pine-deep);color:#F4F1EA;
+}
+.demo-box h3{font-family:var(--display);font-size:14px;margin-bottom:4px}
+.demo-box p{font-size:11px;color:#B7C2BC;margin-bottom:10px;line-height:1.4}
+.demo-box .btn{height:42px;font-size:13px;margin-bottom:8px}
+.demo-box .btn:last-child{margin-bottom:0}
+
+/* utils */
+.muted{color:var(--ink-3)}
+.center-t{text-align:center}
+.mt-8{margin-top:8px}
+.mb-8{margin-bottom:8px}
+.hide{display:none !important}
+
+/* ===== Layout helpers ===== */
+.home-grid{display:flex;flex-direction:column;min-width:0}
+.analytics-grid{display:flex;flex-direction:column;min-width:0}
+.donut-box{min-width:0}
+.donut-box svg{max-width:100%}
+.bank-card,.loyal-card,.op,.ad-card,.panel,.row,.tile{min-width:0}
+.op-title,.op-sub{overflow-wrap:anywhere}
+.donut-box{flex-wrap:wrap}
+.btn{white-space:normal;text-align:center;padding-left:10px;padding-right:10px}
+@media (max-width:400px){
+  .btn-row{flex-direction:column}
+}
+
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+
+/* Tablet & desktop: sidebar + multi-column content */
+@media (min-width:768px){
+  :root{ --sidebar-w:200px; }
+  .app{flex-direction:row}
+  .nav{
+    position:sticky;top:0;left:0;bottom:auto;
+    width:var(--sidebar-w);height:100dvh;height:100svh;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;
+    padding:20px 12px calc(16px + var(--safe-bot));
+    padding-top:calc(20px + var(--safe-top));
+    background:linear-gradient(180deg,#123F34 0%,#0A2A22 55%,#08221C 100%);
+    color:#F4F1EA;
+    border-top:0;
+    box-shadow:8px 0 28px rgba(8,20,16,.12);
+    flex-shrink:0;
+  }
+  .nav-brand{
+    display:flex;align-items:center;gap:10px;
+    padding:4px 10px 22px;
+    color:#F4F1EA;
+  }
+  .nav-brand-name{font-family:var(--display);font-weight:600;font-size:clamp(16px,.4vw + 14px,20px);letter-spacing:-.03em}
+  .nav-main{flex-direction:column;justify-content:flex-start;gap:4px;flex:0 0 auto}
+  .nav-extra{
+    display:flex;flex-direction:column;gap:4px;
+    margin-top:auto;padding-top:16px;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .tab{
+    flex-direction:row;justify-content:flex-start;gap:12px;
+    padding:10px 12px;border-radius:14px;
+    font-size:var(--fs-sm);color:rgba(244,241,234,.62);
+    text-align:left;
+  }
+  .tab.active{color:#F4F1EA;background:rgba(255,255,255,.1)}
+  .tab:active{transform:scale(.98)}
+  .tab-pay{
+    flex:0 0 auto;margin-top:0;width:auto;
+  }
+  .tab-pay .pay-btn{width:36px;height:36px;border-radius:12px;box-shadow:none}
+  .tab-pay.active .pay-btn{box-shadow:0 0 0 2px var(--gold)}
+  .tab-pay .tab-label{display:inline}
+  .workspace{height:100dvh;height:100svh}
+  .screen{
+    padding:24px 24px 40px;
+    max-width:1280px;
+    margin:0 auto;
+    width:100%;
+  }
+  .hero{
+    padding:24px 28px 28px;
+    border-radius:28px;
+  }
+  .page-head{padding:4px 0 12px}
+  .page-sub{padding:0 0 16px}
+  .spend-card{margin:0}
+  .block{padding:0}
+  #screen-home .block:last-of-type{padding-bottom:0}
+  .panel,.note-card,.compare,.bonus-strip,.loyal-list,.tile-grid,.demo-box{margin-left:0;margin-right:0}
+  .row{margin-left:0;margin-right:0;width:100%}
+  .geo-btn,.scan-btn{margin-left:0;margin-right:0;width:100%}
+  .btn-row{padding-left:0 !important;padding-right:0 !important}
+
+  .home-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    grid-template-areas:
+      "hero spend"
+      "cards ops";
+    gap:20px;
+    align-items:stretch;
+  }
+  .home-grid .hero{grid-area:hero}
+  .home-grid .spend-card{grid-area:spend;align-content:center}
+  .home-grid .home-cards{grid-area:cards}
+  .home-grid .home-ops{grid-area:ops;padding-bottom:8px !important}
+  .stack-wrap{height:228px}
+  .stack{height:200px}
+  .bank-card{height:188px}
+
+  .analytics-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:16px;
+    align-items:start;
+  }
+  .analytics-grid .compare,
+  .analytics-grid .ad-card,
+  .analytics-grid .analytics-limits{grid-column:1/-1}
+
+  .loyal-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:4px 0 0}
+  .tile-grid{padding-left:0;padding-right:0}
+
+  .family-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:8px}
+  .family-top .panel{margin-bottom:0}
+  .family-top .btn-row{padding:8px 0 0 !important;flex-direction:column}
+  .block-h.family-members-h,.family-members{padding-left:0 !important;padding-right:0 !important}
+
+
+  .pay-layout .pay-visual{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .pay-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:24px;
+    align-items:start;
+  }
+  .pay-layout .disclaimer{grid-column:1/-1}
+
+  /* Sheets become centered dialogs */
+  .sheet{
+    left:50%;right:auto;bottom:auto;top:50%;
+    width:min(460px, calc(100vw - 48px));
+    border-radius:24px;
+    padding:20px 22px 22px;
+    transform:translate(-50%,-46%) scale(.98);
+    opacity:0;
+    pointer-events:none;
+    max-height:min(86vh, 720px);
+    transition:transform .32s cubic-bezier(.2,0,0,1), opacity .28s ease;
+  }
+  .sheet.show{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  .sheet-handle{display:none}
+  .modal{
+    left:50%;right:auto;
+    width:min(440px, calc(100vw - 48px));
+    transform:translate(-50%,-46%) scale(.98);
+  }
+  .modal.show{transform:translate(-50%,-50%) scale(1)}
+
+  .fab{right:28px;bottom:28px}
+  .push{left:calc(var(--sidebar-w) + 20px);right:auto;width:min(400px, calc(100vw - var(--sidebar-w) - 40px));top:20px}
+  .toast{bottom:28px}
+  .onboard{padding:48px 56px}
+  .onboard .on-slide{max-width:560px;margin:0 auto}
+}
+
+@media (min-width:1024px){
+  :root{ --sidebar-w:240px; }
+  .nav{padding:24px 14px 20px;padding-top:calc(24px + var(--safe-top))}
+  .screen{padding:28px 32px 48px}
+  .analytics-grid .analytics-limits{grid-column:1/-1}
+}
+
+@media (min-width:1440px){
+  :root{ --sidebar-w:252px; }
+  .screen{max-width:1360px;padding:32px 36px 56px}
+  .home-grid{gap:24px}
+  .stack-wrap{height:252px}
+  .stack{height:224px}
+  .bank-card{height:210px}
+  .analytics-grid{
+    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  }
+  .analytics-grid .compare,
+  .analytics-grid .ad-card,
+  .analytics-grid .analytics-limits{grid-column:1/-1}
+  .analytics-grid .analytics-donut,
+  .analytics-grid .analytics-bars{grid-column:auto}
+  .loyal-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (min-width:1920px){
+  .screen{max-width:1440px}
+}
+
+</style>
+</head>
+
+<body>
+  <div class="app" id="app">
+    <nav class="nav" id="tabbar">
+      <div class="nav-brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#0E3B30"/>
+          <path d="M8 11.5c0-1.4 1.1-2.5 2.5-2.5H18c2.8 0 5 2 5 4.6 0 1.8-1 3.2-2.6 4 1.9.7 3.1 2.3 3.1 4.3 0 2.8-2.4 5-5.4 5H10.5C9.1 26.9 8 25.8 8 24.4V11.5Z" fill="#C4A056"/>
+          <path d="M11.4 12.2h6.2c1.5 0 2.7 1.1 2.7 2.6s-1.2 2.6-2.7 2.6h-6.2V12.2Zm0 7.2h6.7c1.6 0 2.9 1.2 2.9 2.8s-1.3 2.8-2.9 2.8h-6.7V19.4Z" fill="#0E3B30"/>
+        </svg>
+        <span class="nav-brand-name">BelWallet</span>
+      </div>
+      <div class="nav-main">
+        <button class="tab active" data-act="nav" data-to="home">
+          <span class="ico">
+            <svg class="line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5.5v-6h-3v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
+            <svg class="fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 3.2 10.4c-.3.25-.2.8.2.8H5v8.5A1.5 1.5 0 0 0 6.5 21H10v-6.2h4V21h3.5a1.5 1.5 0 0 0 1.5-1.3V11.2h1.6c.4 0 .5-.55.2-.8L12 3.2Z"/></svg>
+          </span>
+          Главная
+        </button>
+        <button class="tab" data-act="nav" data-to="analytics">
+          <span class="ico">
+            <svg class="line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19V9M12 19V5M19 19v-7"/></svg>
+            <svg class="fill" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="9" width="3.2" height="10" rx="1.2"/><rect x="10.4" y="5" width="3.2" height="14" rx="1.2"/><rect x="17.3" y="12" width="3.2" height="7" rx="1.2"/></svg>
+          </span>
+          Анализ
+        </button>
+        <button class="tab tab-pay" data-act="nav" data-to="pay" aria-label="Оплатить NFC">
+          <span class="pay-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 8.5c2.2-2 4.2-2 5.5-2s3.3 0 5.5 2M8.5 11.5c1.5-1.3 2.8-1.5 3.5-1.5s2 .2 3.5 1.5M12 16.8v.2"/></svg>
+          </span>
+          <span class="tab-label">Оплата</span>
+        </button>
+        <button class="tab" data-act="nav" data-to="loyalty">
+          <span class="ico">
+            <svg class="line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg>
+            <svg class="fill" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm-1 5h16V8.2A1.2 1.2 0 0 0 18.8 7H5.2A1.2 1.2 0 0 0 4 8.2V10Z"/></svg>
+          </span>
+          Карты
+        </button>
+        <button class="tab" data-act="nav" data-to="more">
+          <span class="ico">
+            <svg class="line" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
+            <svg class="fill" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>
+          </span>
+          Ещё
+        </button>
+      </div>
+      <div class="nav-extra">
+        <button class="tab" data-act="nav" data-to="family">
+          <span class="ico"><svg class="line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg><svg class="fill" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></span>
+          Семья
+        </button>
+        <button class="tab" data-act="nav" data-to="subs">
+          <span class="ico"><svg class="line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg><svg class="fill" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="6" width="18" height="13" rx="2"/></svg></span>
+          Подписки
+        </button>
+        <button class="tab" data-act="nav" data-to="settings">
+          <span class="ico"><svg class="line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3.2l.7 2.5 2.2.6 1.1 2.1 2.4.9-.9 2.2.9 2.2-2.4.9-1.1 2.1-2.2.6L12 20.8l-.7-2.5-2.2-.6-1.1-2.1-2.4-.9.9-2.2-.9-2.2 2.4-.9 1.1-2.1 2.2-.6L12 3.2z"/></svg><svg class="fill" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 3.2l.7 2.5 2.2.6 1.1 2.1 2.4.9-.9 2.2.9 2.2-2.4.9-1.1 2.1-2.2.6L12 20.8l-.7-2.5-2.2-.6-1.1-2.1-2.4-.9.9-2.2-.9-2.2 2.4-.9 1.1-2.1 2.2-.6L12 3.2z"/></svg></span>
+          Настройки
+        </button>
+      </div>
+    </nav>
+
+    <div class="workspace">
+      <div class="screens">
+        <section class="screen active" id="screen-home"></section>
+        <section class="screen" id="screen-analytics"></section>
+        <section class="screen" id="screen-loyalty"></section>
+        <section class="screen" id="screen-pay"></section>
+        <section class="screen" id="screen-family"></section>
+        <section class="screen" id="screen-subs"></section>
+        <section class="screen" id="screen-settings"></section>
+        <section class="screen" id="screen-more"></section>
+      </div>
+      <button class="fab" id="fab" data-act="open-add" aria-label="Добавить наличную трату" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <div class="backdrop" id="backdrop" data-act="close-ui"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="modal" id="modal"></div>
+    <div class="push" id="push"></div>
+    <div class="toast" id="toast"></div>
+    <div class="scanner" id="scanner"></div>
+    <div class="onboard" id="onboard"></div>
+  </div>
+<script>
+
+(() => {
+  const KEY = "belwallet-v1";
+  const RATES = { BYN: 1, USD: 3.28, EUR: 3.55, RUB: 0.0335 };
+  const CURS = ["BYN", "USD", "EUR", "RUB"];
+  const MONTHS = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+  const MONTHS_FULL = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+
+  const CATS = {
+    food:   { name: "Продукты",  color: "#2F6F4E", bg: "#DCEADF" },
+    cafe:   { name: "Кафе",      color: "#8B5A2B", bg: "#F0E4D4" },
+    taxi:   { name: "Такси",     color: "#9A7A2C", bg: "#F3E7C9" },
+    util:   { name: "Коммуналка",color: "#2C5F7A", bg: "#D7E6EE" },
+    fuel:   { name: "АЗС",       color: "#D14F38", bg: "#FDE6E1" },
+    shop:   { name: "Покупки",   color: "#7A4A32", bg: "#F0E3D8" },
+    sub:    { name: "Подписки",  color: "#1A6B8A", bg: "#D7ECF3" },
+    health: { name: "Здоровье",  color: "#3D7A5A", bg: "#D9EDE3" },
+    other:  { name: "Другое",    color: "#5C6B66", bg: "#E4E8E6" },
+    income: { name: "Доход",     color: "#17A56F", bg: "#D5F2E6" }
+  };
+
+  const CARD_STYLES = {
+    bb:  { bg: "linear-gradient(145deg,#1C4A38 0%,#0D2A22 55%,#163028 100%)" },
+    mt:  { bg: "linear-gradient(145deg,#3A342C 0%,#1C1914 60%,#2A2218 100%)" },
+    pr:  { bg: "linear-gradient(145deg,#243044 0%,#121820 55%,#1A2838 100%)" },
+    al:  { bg: "linear-gradient(145deg,#4A1E22 0%,#1A1012 55%,#2C1618 100%)" }
+  };
+
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const now = () => new Date();
+
+  function op(date, merchant, cat, amount, method, cardId, note) {
+    return { id: uid(), date, merchant, cat, amount, method, cardId: cardId || null, note: note || "", currency: "BYN" };
+  }
+
+  function defaultState() {
+    return {
+      screen: "home",
+      currency: "BYN",
+      payday: 10,
+      onboarded: false,
+      geoConsent: false,
+      adsConsent: true,
+      notifOn: true,
+      frontCard: 0,
+      cash: 186.40,
+      cards: [
+        { id: "bb", bank: "Беларусбанк", kind: "Зарплатная", last4: "4412", balance: 2140.55, currency: "BYN", shared: true },
+        { id: "mt", bank: "МТБанк", kind: "Дебетовая", last4: "8821", balance: 640.00, currency: "BYN", shared: true },
+        { id: "pr", bank: "Приорбанк", kind: "Кредитная", last4: "1093", balance: 318.40, currency: "BYN", shared: false },
+        { id: "al", bank: "Альфа-Банк", kind: "Валютная", last4: "7760", balance: 180.00, currency: "EUR", shared: true }
+      ],
+      limits: { food: 700, cafe: 150, taxi: 80, util: 200, fuel: 200, shop: 250, sub: 80, health: 80, other: 100 },
+      customCats: [],
+      operations: [
+        op("2026-11-28", "Евроопт", "food", -52.40, "card", "bb"),
+        op("2026-11-28", "Яндекс Go", "taxi", -14.20, "card", "mt"),
+        op("2026-11-27", "Зерно", "cafe", -9.80, "cash"),
+        op("2026-11-26", "Green", "food", -36.10, "card", "bb"),
+        op("2026-11-25", "Netflix", "sub", -32.90, "card", "al", "Подписка"),
+        op("2026-11-24", "АЗС А-100", "fuel", -71.50, "card", "mt"),
+        op("2026-11-22", "Санта", "food", -28.90, "card", "bb"),
+        op("2026-11-20", "Аптека", "health", -19.40, "cash"),
+        op("2026-11-18", "Яндекс Go", "taxi", -11.00, "card", "mt"),
+        op("2026-11-16", "ЖКХ", "util", -156.80, "card", "bb"),
+        op("2026-11-14", "OZ.by", "shop", -67.00, "card", "pr"),
+        op("2026-11-12", "Зерно", "cafe", -11.20, "cash"),
+        op("2026-11-10", "Зарплата", "income", 2800.00, "card", "bb"),
+        op("2026-11-09", "Яндекс Плюс", "sub", -12.00, "card", "mt"),
+        op("2026-11-08", "Евроопт", "food", -44.15, "card", "bb"),
+        op("2026-11-06", "Apple Music", "sub", -14.99, "card", "al"),
+        op("2026-11-04", "Такси", "taxi", -8.70, "card", "mt"),
+        op("2026-11-02", "Green", "food", -41.00, "card", "bb"),
+        op("2026-10-29", "Евроопт", "food", -63.20, "card", "bb"),
+        op("2026-10-27", "Яндекс Go", "taxi", -22.40, "card", "mt"),
+        op("2026-10-21", "ЖКХ", "util", -148.00, "card", "bb"),
+        op("2026-10-18", "21vek", "shop", -129.00, "card", "pr"),
+        op("2026-10-11", "АЗС", "fuel", -80.00, "card", "mt"),
+        op("2026-10-08", "Ресторан", "cafe", -54.00, "card", "al")
+      ],
+      history: { "2026-06": 820, "2026-07": 760, "2026-08": 890, "2026-09": 710, "2026-10": 0, "2026-11": 0 },
+      loyalty: [
+        { id: "euro", brand: "Евроопт", sub: "Карта лояльности", code: "600024019945", bonuses: 1240, unit: "бонусов", theme: "linear-gradient(145deg,#4A1C28,#1A0C10 60%,#2C1418)" },
+        { id: "green", brand: "Green", sub: "Клубная карта", code: "482910037712", bonuses: 580, unit: "бонусов", theme: "linear-gradient(145deg,#2A4A38,#102018 60%,#1C3028)" },
+        { id: "santa", brand: "Санта", sub: "Карта гостя", code: "773401882156", bonuses: 210, unit: "баллов", theme: "linear-gradient(145deg,#1C2A3A,#0C1218 60%,#182028)" },
+        { id: "zerno", brand: "Зерно", sub: "Кофейня · штампы", code: "ZRN-01428", bonuses: 7, unit: "из 10 чашек", theme: "linear-gradient(145deg,#5A3A22,#24160E 60%,#3A2418)" }
+      ],
+      family: {
+        code: "BELWALLET:FAM:K8M2Q9",
+        members: [
+          { id: "self", name: "Андрей", role: "вы", color: "#0E3B30", cards: {} }
+        ]
+      },
+      subscriptions: [
+        { id: "nfx", name: "Netflix", amount: 32.90, prev: 28.90, period: "ежемесячно", next: "4 декабря", lastUsed: 3, icon: "#1A1A1A" },
+        { id: "yp", name: "Яндекс Плюс", amount: 12.00, prev: 12.00, period: "ежемесячно", next: "9 декабря", lastUsed: 62, icon: "#C4A056" },
+        { id: "am", name: "Apple Music", amount: 14.99, prev: 14.99, period: "ежемесячно", next: "6 декабря", lastUsed: 1, icon: "#D14F38" },
+        { id: "a1", name: "A1 связь", amount: 28.00, prev: 28.00, period: "ежемесячно", next: "1 декабря", lastUsed: 0, icon: "#2C5F7A" }
+      ],
+      notifications: [],
+      payCard: "bb"
+    };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return defaultState();
+      return Object.assign(defaultState(), JSON.parse(raw));
+    } catch (e) { return defaultState(); }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  let state = load();
+
+  function fmt(n, cur, opts={}) {
+    const sign = opts.sign ? (n > 0 ? "+" : n < 0 ? "−" : "") : "";
+    const abs = Math.abs(n);
+    const [i, f] = abs.toFixed(2).split(".");
+    const spaced = i.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
+    const unit = opts.unit === false ? "" : "\u00A0" + (opts.short || cur);
+    return sign + spaced + "," + f + unit;
+  }
+  function toBYN(amount, cur) { return amount * (RATES[cur] || 1); }
+  function fromBYN(byn, cur) { return byn / (RATES[cur] || 1); }
+  function totalBYN() {
+    return state.cards.reduce((s, c) => s + toBYN(c.balance, c.currency), 0) + state.cash;
+  }
+  function catName(id) {
+    const c = state.customCats.find(x => x.id === id);
+    return (c && c.name) || (CATS[id] && CATS[id].name) || id;
+  }
+  function catStyle(id) {
+    const c = state.customCats.find(x => x.id === id);
+    if (c) return { name: c.name, color: c.color, bg: c.bg || c.color + "22" };
+    return CATS[id] || CATS.other;
+  }
+  function allCats() {
+    return Object.keys(CATS).filter(k => k !== "income").map(k => ({ id: k, ...CATS[k] })).concat(state.customCats);
+  }
+  function iso(d) {
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+  }
+  function daysToPayday() {
+    const n = now();
+    const target = n.getDate() < state.payday
+      ? new Date(n.getFullYear(), n.getMonth(), state.payday)
+      : new Date(n.getFullYear(), n.getMonth()+1, state.payday);
+    const a = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.max(1, Math.round((target - a) / 86400000));
+  }
+  function monthKey(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+  function opsInMonth(ym) { return state.operations.filter(o => o.date.slice(0,7) === ym); }
+  function spentBYN(ops) {
+    return ops.filter(o => o.amount < 0).reduce((s,o) => s + toBYN(-o.amount, o.currency), 0);
+  }
+  function thisMonthKey() { return monthKey(now()); }
+  function lastMonthKey() {
+    const d = now();
+    return monthKey(new Date(d.getFullYear(), d.getMonth()-1, 1));
+  }
+  function daysWord(n) {
+    const k = n % 100, m = n % 10;
+    if (k>10 && k<15) return "дней";
+    if (m===1) return "день";
+    if (m>=2 && m<=4) return "дня";
+    return "дней";
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function ico(name, s=20) {
+    const p = {
+      food: '<path d="M8 4v8a2 2 0 1 1-4 0V4M8 4v16M6 4v6M16 20V4c2.4 1.6 2.8 5.5 0 8"/>',
+      cafe: '<path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9Z"/><path d="M17 10h2.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 4c0 1.5 1 2 1 3M12 4c0 1.5 1 2 1 3"/>',
+      taxi: '<path d="M4 13h16l-1.5 6H5.5L4 13Z"/><path d="M7 13 8.5 8h7L17 13"/><circle cx="7.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>',
+      util: '<path d="M12 3v10"/><path d="M8 9.5 12 3l4 6.5"/><path d="M7 21h10v-5a5 5 0 0 0-10 0v5Z"/>',
+      fuel: '<path d="M6 20V6.5A1.5 1.5 0 0 1 7.5 5H14a1.5 1.5 0 0 1 1.5 1.5V20"/><path d="M5 20h12"/><path d="M15.5 10h2.2a1.8 1.8 0 0 1 1.8 1.8V16a2 2 0 1 0 4 0V9.5L21 7"/>',
+      shop: '<path d="M5 9h14l-1 11H6L5 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>',
+      sub: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/>',
+      health: '<path d="M12 20S5 15 5 10.5A3.5 3.5 0 0 1 12 8a3.5 3.5 0 0 1 7 2.5C19 15 12 20 12 20Z"/>',
+      other: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/>',
+      income: '<path d="M12 19V5M7 10l5-5 5 5"/>',
+      info: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>',
+      close: '<path d="M6 6l12 12M18 6 6 18"/>',
+      nfc: '<path d="M7 8.5c2.2-2 4.2-2 5.5-2s3.3 0 5.5 2M8.5 11.5c1.5-1.3 2.8-1.5 3.5-1.5s2 .2 3.5 1.5M12 16.8v.2"/>',
+      qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>',
+      pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.2"/>',
+      check: '<path d="M5 12.5 10 17l9-10"/>',
+      bell: '<path d="M6 9.5a6 6 0 1 1 12 0c0 4 1.2 5.5 1.2 5.5H4.8S6 13.5 6 9.5Z"/><path d="M10 18.5a2 2 0 0 0 4 0"/>',
+      day: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4M16 4v4M4 11h16"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.2l.7 2.5 2.2.6 1.1 2.1 2.4.9-.9 2.2.9 2.2-2.4.9-1.1 2.1-2.2.6L12 20.8l-.7-2.5-2.2-.6-1.1-2.1-2.4-.9.9-2.2-.9-2.2 2.4-.9 1.1-2.1 2.2-.6L12 3.2z"/>'
+    };
+    return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||p.other)+'</svg>';
+  }
+  function logoSvg(sz=32) {
+    return '<svg class="logo" width="'+sz+'" height="'+sz+'" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E3B30"/><path d="M8 11.5c0-1.4 1.1-2.5 2.5-2.5H18c2.8 0 5 2 5 4.6 0 1.8-1 3.2-2.6 4 1.9.7 3.1 2.3 3.1 4.3 0 2.8-2.4 5-5.4 5H10.5C9.1 26.9 8 25.8 8 24.4V11.5Z" fill="#C4A056"/><path d="M11.4 12.2h6.2c1.5 0 2.7 1.1 2.7 2.6s-1.2 2.6-2.7 2.6h-6.2V12.2Zm0 7.2h6.7c1.6 0 2.9 1.2 2.9 2.8s-1.3 2.8-2.9 2.8h-6.7V19.4Z" fill="#0E3B30"/></svg>';
+  }
+
+  function formatBits(ecc, mask) {
+    const data = (ecc << 3) | mask;
+    let n = data << 10;
+    const GEN = 0x537;
+    for (let i = 14; i >= 10; i--) if ((n >> i) & 1) n ^= GEN << (i - 10);
+    const bits = ((data << 10) | n) ^ 0x5412;
+    const lsb = [];
+    for (let i = 0; i < 15; i++) lsb.push((bits >> i) & 1);
+    return lsb;
+  }
+
+  function qrMatrix(text) {
+    const SIZE = 25, DATA = 34, ECC = 10;
+    const exp = new Uint8Array(512), log = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+    const mul = (a,b) => (a && b) ? exp[log[a] + log[b]] : 0;
+    let gen = [1];
+    for (let i = 0; i < ECC; i++) {
+      const n = new Array(gen.length + 1).fill(0);
+      for (let j = 0; j < gen.length; j++) { n[j] ^= gen[j]; n[j+1] ^= mul(gen[j], exp[i]); }
+      gen = n;
+    }
+    const bytes = [...new TextEncoder().encode(text)].slice(0, 32);
+    const bits = [];
+    const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+    put(0b0100, 4);
+    put(bytes.length, 8);
+    bytes.forEach(b => put(b, 8));
+    const cap = DATA * 8;
+    put(0, Math.min(4, cap - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | (bits[i+j] || 0);
+      data.push(v);
+    }
+    let pi = 0; while (data.length < DATA) data.push((pi++ % 2) ? 0x11 : 0xec);
+    const eccA = new Array(ECC).fill(0);
+    for (const b of data) {
+      const f = b ^ eccA[0];
+      eccA.shift(); eccA.push(0);
+      if (!f) continue;
+      for (let i = 0; i < ECC; i++) eccA[i] ^= mul(gen[i+1], f);
+    }
+    const stream = [];
+    data.concat(eccA).forEach(c => { for (let i = 7; i >= 0; i--) stream.push((c >> i) & 1); });
+    for (let i = 0; i < 7; i++) stream.push(0);
+
+    const reserved = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+    const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    const setR = (r,c,v) => { if (r>=0&&c>=0&&r<SIZE&&c<SIZE) { grid[r][c]=v; reserved[r][c]=true; } };
+    function finder(r,c) {
+      for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) {
+        const rr = r+i, cc = c+j;
+        const inside = i>=0&&i<=6&&j>=0&&j<=6;
+        const v = inside && (i===0||i===6||j===0||j===6|| (i>=2&&i<=4&&j>=2&&j<=4));
+        if (rr>=0&&cc>=0&&rr<SIZE&&cc<SIZE) setR(rr,cc, v);
+      }
+    }
+    finder(0,0); finder(0, SIZE-7); finder(SIZE-7, 0);
+    for (let i = 8; i < SIZE-8; i++) { setR(6,i, i%2===0); setR(i,6, i%2===0); }
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+      const a = Math.max(Math.abs(i), Math.abs(j));
+      setR(18+i, 18+j, a === 2 || a === 0);
+    }
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) { if (!reserved[8][i]) { grid[8][i]=false; reserved[8][i]=true; } }
+      if (i !== 6) { if (!reserved[i][8]) { grid[i][8]=false; reserved[i][8]=true; } }
+    }
+    for (let i = 0; i < 8; i++) { reserved[8][SIZE-1-i]=true; grid[8][SIZE-1-i]=false; }
+    for (let i = 0; i < 7; i++) { reserved[SIZE-1-i][8]=true; grid[SIZE-1-i][8]=false; }
+
+    let bi = 0, dir = -1;
+    for (let c = SIZE-1; c > 0; c -= 2) {
+      if (c === 6) c--;
+      for (let k = 0; k < SIZE; k++) {
+        const r = dir < 0 ? SIZE-1-k : k;
+        for (const cc of [c, c-1]) {
+          if (!reserved[r][cc]) grid[r][cc] = stream[bi++] === 1;
+        }
+      }
+      dir *= -1;
+    }
+
+    const maskFn = [
+      (r,c) => (r+c)%2===0,
+      (r,c) => r%2===0,
+      (r,c) => c%3===0,
+      (r,c) => (r+c)%3===0,
+      (r,c) => (Math.floor(r/2)+Math.floor(c/3))%2===0,
+      (r,c) => (r*c)%2+(r*c)%3===0,
+      (r,c) => ((r*c)%2+(r*c)%3)%2===0,
+      (r,c) => ((r+c)%2+(r*c)%3)%2===0
+    ];
+    function applyMask(id) {
+      return grid.map((row,r) => row.map((v,c) => reserved[r][c] ? v : (v ^ maskFn[id](r,c))));
+    }
+    function penalty(m) {
+      let p = 0;
+      for (let r = 0; r < SIZE; r++) {
+        let run=1;
+        for (let c=1;c<=SIZE;c++) {
+          if (c<SIZE && m[r][c]===m[r][c-1]) run++;
+          else { if (run>=5) p += 3+(run-5); run=1; }
+        }
+      }
+      for (let c = 0; c < SIZE; c++) {
+        let run=1;
+        for (let r=1;r<=SIZE;r++) {
+          if (r<SIZE && m[r][c]===m[r-1][c]) run++;
+          else { if (run>=5) p += 3+(run-5); run=1; }
+        }
+      }
+      for (let r=0;r<SIZE-1;r++) for (let c=0;c<SIZE-1;c++)
+        if (m[r][c]===m[r][c+1] && m[r][c]===m[r+1][c] && m[r][c]===m[r+1][c+1]) p += 3;
+      let dark=0;
+      m.forEach(row => row.forEach(v => { if (v) dark++; }));
+      p += Math.abs(Math.floor((dark*100)/(SIZE*SIZE)) - 50) / 5 * 10;
+      return p;
+    }
+    let best = 0, bestP = Infinity, bestM = null;
+    for (let i = 0; i < 8; i++) {
+      const m = applyMask(i);
+      const p = penalty(m);
+      if (p < bestP) { bestP = p; best = i; bestM = m; }
+    }
+    const fb = formatBits(1, best);
+    const placesA = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const placesB = [[SIZE-1,8],[SIZE-2,8],[SIZE-3,8],[SIZE-4,8],[SIZE-5,8],[SIZE-6,8],[SIZE-7,8],[8,SIZE-8],[8,SIZE-7],[8,SIZE-6],[8,SIZE-5],[8,SIZE-4],[8,SIZE-3],[8,SIZE-2],[8,SIZE-1]];
+    for (let i = 0; i < 15; i++) {
+      bestM[placesA[i][0]][placesA[i][1]] = !!fb[i];
+      bestM[placesB[i][0]][placesB[i][1]] = !!fb[i];
+    }
+    bestM[17][8] = true;
+    return bestM;
+  }
+
+  function drawQR(canvas, text, opts={}) {
+    const m = qrMatrix(text);
+    const n = m.length, quiet = 3, dim = n + quiet*2, px = opts.scale || 8;
+    canvas.width = dim * px;
+    canvas.height = dim * px;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = opts.bg || "#ffffff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = opts.fg || "#10221B";
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (m[r][c])
+      ctx.fillRect((c+quiet)*px, (r+quiet)*px, px, px);
+  }
+
+  const C39 = {
+    "0":"101001101101","1":"110100101011","2":"101100101011","3":"110110010101",
+    "4":"101001101011","5":"110100110101","6":"101100110101","7":"101001011011",
+    "8":"110100101101","9":"101100101101","A":"110101001011","B":"101101001011",
+    "C":"110110100101","D":"101011001011","E":"110101100101","F":"101101100101",
+    "G":"101010011011","H":"110101001101","I":"101101001101","J":"101011001101",
+    "K":"110101010011","L":"101101010011","M":"110110101001","N":"101011010011",
+    "O":"110101101001","P":"101101101001","Q":"101010110011","R":"110101011001",
+    "S":"101101011001","T":"101011011001","U":"110010101011","V":"100110101011",
+    "W":"110011010101","X":"100101101011","Y":"110010110101","Z":"100110110101",
+    "-":"100101011011",".":"110010101101"," ":"100110101101","$":"100100100101",
+    "/":"100100101001","+":"100101001001","%":"101001001001","*":"100101101101"
+  };
+  function barcodeSVG(text) {
+    const t = "*" + String(text).toUpperCase().replace(/[^0-9A-Z\-\. \$\/\+%]/g, "") + "*";
+    let bits = "";
+    for (let i=0;i<t.length;i++) { if (i) bits += "0"; bits += C39[t[i]] || C39["0"]; }
+    const h = 70, barW = 1.6;
+    let x = 0, d = "";
+    for (const b of bits) { if (b === "1") d += '<rect x="'+x+'" y="0" width="'+barW+'" height="'+h+'"/>'; x += barW; }
+    return '<svg viewBox="0 0 '+(bits.length*barW)+' '+h+'" preserveAspectRatio="none" fill="#10221B">'+d+'</svg>';
+  }
+
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+  function closeUI() {
+    $("#backdrop").classList.remove("show");
+    $("#sheet").classList.remove("show");
+    $("#modal").classList.remove("show");
+    $("#scanner").classList.remove("show");
+    $("#sheet").innerHTML = "";
+    $("#modal").innerHTML = "";
+  }
+  function openSheet(html) {
+    $("#sheet").innerHTML = '<div class="sheet-handle"></div>' + html;
+    $("#backdrop").classList.add("show");
+    requestAnimationFrame(() => $("#sheet").classList.add("show"));
+  }
+  function openModal(html) {
+    $("#modal").innerHTML = html;
+    $("#backdrop").classList.add("show");
+    requestAnimationFrame(() => $("#modal").classList.add("show"));
+  }
+  function showPush(data) {
+    if (!state.notifOn) return;
+    const el = $("#push");
+    el.innerHTML = '<div class="push-ic">'+ico("bell",18)+'</div><div style="flex:1"><b>'+esc(data.title)+'</b><p>'+esc(data.text)+'</p>'+(data.hint ? '<div class="hint">'+esc(data.hint)+'</div>' : '')+'</div>';
+    el.classList.add("show");
+    clearTimeout(showPush._t);
+    showPush._t = setTimeout(() => el.classList.remove("show"), 4800);
+    state.notifications.unshift({ id: uid(), title: data.title, text: data.text, hint: data.hint, ts: Date.now() });
+    if (state.notifications.length > 20) state.notifications.pop();
+    save();
+  }
+  function isWide() { return window.matchMedia("(min-width: 768px)").matches; }
+  function updateTabs() {
+    const s = state.screen;
+    const wide = isWide();
+    $$(".tab").forEach(el => {
+      const to = el.dataset.to;
+      const inExtra = !!el.closest(".nav-extra");
+      let on = to === s;
+      if (!wide && !inExtra && to === "more" && (s === "family" || s === "subs" || s === "settings")) on = true;
+      el.classList.toggle("active", on);
+    });
+  }
+
+  function adFor() {
+    const spent = {};
+    opsInMonth(thisMonthKey()).forEach(o => {
+      if (o.amount < 0) spent[o.cat] = (spent[o.cat] || 0) + toBYN(-o.amount, o.currency);
+    });
+    const ads = {
+      taxi: { title: "Такси «Легко» — 15% на 3 поездки", text: "Предложение подобрано по вашим поездкам. Рекламодатель не видит ваши траты." },
+      food: { title: "FreshBox — кэшбэк 10% на продукты", text: "Доставка продуктов по Минску. Данные о покупках остаются только у вас." },
+      cafe: { title: "Зерно: шестая чашка в подарок", text: "Ваша карта лояльности уже в BelWallet — покажите её на кассе." }
+    };
+    const generic = { title: "Карты лояльности партнёров рядом с вами", text: "Магазины платят за размещение карты, не за ваши данные." };
+    if (!state.adsConsent) return generic;
+    let pick = "food", max = 0;
+    for (const k of ["taxi","food","cafe"]) if ((spent[k]||0) > max) { max = spent[k]; pick = k; }
+    return ads[pick] || generic;
+  }
+  function adCardHTML() {
+    const ad = adFor();
+    return '<article class="ad-card" data-act="ad-info"><div style="flex:1"><span class="ad-mark">Реклама</span><div class="ad-title">'+esc(ad.title)+'</div><div class="ad-text">'+esc(ad.text)+'</div><div class="ad-cta">Подробнее</div></div><button class="ad-info" data-act="ad-info" aria-label="О рекламе">'+ico("info",18)+'</button></article>';
+  }
+
+  function renderHome(el) {
+    const cur = state.currency;
+    const total = fromBYN(totalBYN(), cur);
+    const days = daysToPayday();
+    const upcomingSub = state.subscriptions.reduce((s, x) => s + x.amount, 0);
+    const spendable = Math.max(0, totalBYN() - upcomingSub);
+    const daily = fromBYN(spendable / days, cur);
+    const n = now();
+    const t = n.getDate() < state.payday ? new Date(n.getFullYear(), n.getMonth(), state.payday) : new Date(n.getFullYear(), n.getMonth()+1, state.payday);
+    const paydayDate = t.getDate() + " " + MONTHS_FULL[t.getMonth()];
+    const pills = CURS.map(c => '<button class="curr-pill '+(c===cur?"on":"")+'" data-act="cur" data-cur="'+c+'">'+c+'</button>').join("");
+    el.innerHTML =
+      '<div class="home-grid"><div class="hero"><div class="hero-top"><div class="brand">'+logoSvg(32)+'<span class="brand-name">BelWallet</span></div>'+
+      '<button class="icon-btn" data-act="notifs" aria-label="Уведомления">'+ico("bell",20)+(state.notifications.length?'<span class="dot"></span>':'')+'</button></div>'+
+      '<div class="bal-label">Общий баланс</div>'+
+      '<div class="bal-value num">'+fmt(total, cur, {unit:false})+'<small>'+cur+'</small></div>'+
+      '<div class="currencies">'+pills+'</div></div>'+
+      '<button class="spend-card" data-act="payday"><div><div class="spend-kicker">Сегодня можно потратить</div>'+
+      '<div class="spend-amt num">'+fmt(daily, cur, {unit:false})+'<small>'+cur+'</small></div></div>'+
+      '<div style="width:48px;height:48px;border-radius:16px;background:var(--mint-2);color:var(--pine);display:flex;align-items:center;justify-content:center">'+ico("day",22)+'</div>'+
+      '<div class="spend-meta">До зарплаты '+days+' '+daysWord(days)+' · '+paydayDate+' <span class="link">изменить</span></div></button>'+
+      '<div class="block home-cards"><div class="block-h"><h2>Счета</h2><span class="more">'+state.cards.length+' банка + наличные</span></div>'+
+      '<div class="stack-wrap" id="stack-wrap"><div class="stack" id="stack">'+renderCards()+'</div>'+
+      '<div class="stack-dots">'+allAccounts().map((_,i)=>'<i class="'+(i===state.frontCard?"on":"")+'"></i>').join("")+'</div></div></div>'+
+      '<div class="block home-ops" style="padding-bottom:24px"><div class="block-h"><h2>Операции</h2><button class="more" data-act="nav" data-to="analytics">Анализ</button></div>'+
+      '<div class="ops">'+renderOps(state.operations.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,8), true)+'</div></div></div>';
+    bindStack();
+  }
+
+  function allAccounts() {
+    return state.cards.concat([{ id:"cash", bank:"Наличные", kind:"Кошелёк", last4:"", balance: state.cash, currency:"BYN", cash:true }]);
+  }
+
+  function renderCards() {
+    const acc = allAccounts();
+    const n = acc.length;
+    if (state.frontCard >= n) state.frontCard = 0;
+    return acc.map((c, i) => {
+      const d = (i - state.frontCard + n) % n;
+      const hidden = d > 3;
+      const y = Math.min(d, 3) * 14;
+      const s = 1 - Math.min(d, 3) * 0.055;
+      const z = n - d;
+      const opct = hidden ? 0 : (d===3 ? 0.35 : 1);
+      const style = c.cash
+        ? "background:linear-gradient(145deg,#C4A056 0%,#8C6E2C 70%,#6A521E 100%);color:#1A1508"
+        : (CARD_STYLES[c.id] ? "background:"+CARD_STYLES[c.id].bg : "background:#1A2420");
+      const shown = fmt(fromBYN(toBYN(c.balance, c.currency), state.currency), state.currency);
+      const native = c.currency !== state.currency ? "<span>"+fmt(c.balance, c.currency)+"</span>" : "";
+      return '<article class="bank-card '+(d===0?"is-front":"")+'" data-id="'+c.id+'" style="'+style+';transform:translateY('+y+'px) scale('+s+');opacity:'+opct+';z-index:'+z+';pointer-events:'+(d===0?"auto":"none")+'">'+
+        '<div class="shine"></div><div class="card-top"><div><div class="card-bank">'+esc(c.bank)+'</div><div class="card-kind">'+esc(c.kind)+'</div></div>'+
+        (c.cash ? '<div style="font-family:var(--display);font-size:18px;font-weight:600">Br</div>' : '<div class="chip"></div>')+
+        '</div><div class="card-bottom"><div class="card-no">'+(c.cash ? "Карман" : "••••  "+c.last4)+'</div>'+
+        '<div class="card-bal num">'+shown+native+'</div></div></article>';
+    }).join("");
+  }
+
+  function bindStack() {
+    const wrap = $("#stack-wrap");
+    if (!wrap) return;
+    let x0 = 0, locked = false;
+    wrap.addEventListener("pointerdown", e => { x0 = e.clientX; locked = true; });
+    wrap.addEventListener("pointerup", e => {
+      if (!locked) return; locked = false;
+      const dx = e.clientX - x0;
+      const n = allAccounts().length;
+      if (dx < -40) { state.frontCard = (state.frontCard + 1) % n; render(); }
+      else if (dx > 40) { state.frontCard = (state.frontCard - 1 + n) % n; render(); }
+    });
+    wrap.addEventListener("pointercancel", () => { locked=false; });
+  }
+
+  function renderOps(list, withAd) {
+    const items = [];
+    list.forEach((o, i) => {
+      if (withAd && i === 2) items.push(adCardHTML());
+      const st = catStyle(o.cat);
+      const inc = o.amount > 0;
+      const amt = fromBYN(toBYN(o.amount, o.currency), state.currency);
+      const sub = catName(o.cat)+" · "+o.date.slice(8,10)+" "+MONTHS[+o.date.slice(5,7)-1];
+      items.push('<article class="op"><div class="op-ic" style="background:'+st.bg+';color:'+st.color+'">'+ico(CATS[o.cat]?o.cat:"other")+'</div>'+
+        '<div class="op-body"><div class="op-title">'+esc(o.merchant)+'</div><div class="op-sub">'+esc(sub)+(o.note ? " · "+esc(o.note) : "")+'</div></div>'+
+        '<div class="op-amt num '+(inc?"in":"out")+'">'+fmt(amt, state.currency, {sign:true})+'</div></article>');
+    });
+    return items.join("");
+  }
+
+  function donutHTML(parts) {
+    const size=148, thick=22, total = parts.reduce((s,p)=>s+p.v,0) || 1;
+    const r=(size-thick)/2, c=size/2, circ=2*Math.PI*r;
+    let off=0;
+    const segs = parts.map(p => {
+      const len = (p.v/total)*circ;
+      const gap = parts.length>1 ? 3 : 0;
+      const el = '<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="'+p.color+'" stroke-width="'+thick+'" stroke-dasharray="'+Math.max(0,len-gap)+' '+circ+'" stroke-dashoffset="'+(-off)+'"></circle>';
+      off += len;
+      return el;
+    }).join("");
+    const sum = fmt(fromBYN(parts.reduce((s,p)=>s+p.v,0), state.currency), state.currency, {unit:false});
+    return '<div style="position:relative;width:'+size+'px;height:'+size+'px;flex-shrink:0">'+
+      '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" style="transform:rotate(-90deg)">'+
+      '<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="#E6EBE7" stroke-width="'+thick+'"/>'+segs+'</svg>'+
+      '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">'+
+      '<div class="donut-center-text num">'+sum+'</div><div style="font-size:10px;color:var(--ink-3);font-weight:600;letter-spacing:.06em;text-transform:uppercase">траты</div></div></div>';
+  }
+
+  function renderAnalytics(el) {
+    const tm = thisMonthKey(), lm = lastMonthKey();
+    const opsT = opsInMonth(tm), opsL = opsInMonth(lm);
+    const sT = spentBYN(opsT), sL = spentBYN(opsL);
+    const diff = sL === 0 ? 0 : ((sT - sL) / sL) * 100;
+    const down = sT <= sL;
+    const byCat = {};
+    opsT.filter(o => o.amount < 0).forEach(o => { byCat[o.cat] = (byCat[o.cat] || 0) + toBYN(-o.amount, o.currency); });
+    const parts = Object.entries(byCat).map(([id,v]) => ({ id, v, ...catStyle(id) })).sort((a,b)=>b.v-a.v);
+    const cur = state.currency;
+    const keys = [];
+    const base = now();
+    for (let i = 5; i >= 0; i--) keys.push(monthKey(new Date(base.getFullYear(), base.getMonth()-i, 1)));
+    const vals = keys.map(k => {
+      if (k === tm) return sT;
+      if (k === lm) return sL || state.history[k] || 0;
+      return state.history[k] || 0;
+    });
+    const max = Math.max(...vals, 1);
+    const limitsHtml = allCats().map(c => {
+      const used = byCat[c.id] || 0;
+      const limit = (state.limits[c.id] != null) ? state.limits[c.id] : 0;
+      if (!limit && !used && !String(c.id).startsWith("c_")) return "";
+      const pct = limit ? Math.min(100, used/limit*100) : 0;
+      const over = limit && used > limit;
+      return '<button class="limit" data-act="edit-limit" data-id="'+c.id+'" style="width:100%;text-align:left">'+
+        '<div class="limit-h"><span>'+esc(c.name)+'</span><small class="num">'+fmt(fromBYN(used,cur),cur, {unit:false})+' / '+(limit?fmt(fromBYN(limit,cur),cur):"без лимита")+'</small></div>'+
+        '<div class="track '+(over?"over":"")+'"><i style="width:'+(limit?pct:0)+'%;background:'+(over?"var(--coral)":c.color)+'"></i></div></button>';
+    }).join("");
+    el.innerHTML =
+      '<div class="page-head"><h1>Аналитика</h1></div>'+
+      '<p class="page-sub">Ноябрь 2026 · сравнение с прошлым месяцем</p>'+
+      '<div class="analytics-grid">'+
+      '<div class="compare"><div class="cmp"><div class="k">Этот месяц</div><div class="v num">'+fmt(fromBYN(sT,cur),cur)+'</div>'+
+      '<div class="d '+(down?"down":"up")+'">'+(down?"↓":"↑")+' '+Math.abs(diff).toFixed(0)+'% к прошлому</div></div>'+
+      '<div class="cmp"><div class="k">Прошлый месяц</div><div class="v num">'+fmt(fromBYN(sL,cur),cur)+'</div><div class="d muted">октябрь</div></div></div>'+
+      '<div class="panel analytics-donut"><div class="block-h"><h2>По категориям</h2></div><div class="donut-box">'+donutHTML(parts)+
+      '<div class="legend">'+(parts.slice(0,6).map(p => '<div class="leg"><i style="background:'+p.color+'"></i><span>'+esc(p.name)+'</span><b class="num">'+Math.round(p.v/sT*100)+'%</b></div>').join("") || '<div class="muted">Пока нет трат</div>')+
+      '</div></div></div>'+
+      '<div class="panel analytics-bars"><div class="block-h"><h2>Расходы по месяцам</h2></div><div class="bars">'+
+      keys.map((k,i) => { const h = Math.max(4, (vals[i]/max)*120); return '<div class="bar-col '+(k===tm?"on":"")+'"><div class="bar" style="height:'+h+'px"></div><div class="m">'+MONTHS[+k.slice(5)-1]+'</div></div>'; }).join("")+
+      '</div></div>'+adCardHTML()+
+      '<div class="panel analytics-limits"><div class="block-h"><h2>Лимиты категорий</h2><button class="more" data-act="new-cat">+ своя</button></div>'+limitsHtml+'</div></div>';
+  }
+
+  function renderLoyalty(el) {
+    const totalB = state.loyalty.reduce((s,c) => s + (typeof c.bonuses==="number" && c.unit.indexOf("бонус")>=0 ? c.bonuses : 0), 0);
+    el.innerHTML =
+      '<div class="page-head"><h1>Карты</h1><button class="icon-btn" data-act="scan-loyal" aria-label="Сканировать карту">'+ico("qr",20)+'</button></div>'+
+      '<p class="page-sub">Цифровой кошелёк карт лояльности. На кассе можно открыть карту меткой NFC.</p>'+
+      '<div class="bonus-strip"><div><div class="k">Бонусы и кэшбэк</div><div class="v num">'+totalB.toLocaleString("ru-RU")+'</div></div>'+
+      '<div class="muted" style="font-size:12px;text-align:right">Евроопт, Green<br>и Санта</div></div>'+
+      '<button class="btn btn-gold geo-btn" data-act="geo-demo">'+ico("pin",18)+' Я рядом с Green</button>'+
+      '<button class="btn btn-ghost scan-btn" data-act="scan-loyal">'+ico("qr",18)+' Сканировать карту</button>'+
+      '<div class="loyal-list">'+state.loyalty.map(c =>
+        '<button class="loyal-card" data-act="open-loyal" data-id="'+c.id+'" style="background:'+c.theme+'">'+
+        '<div class="brand-l">'+esc(c.brand)+'</div><div class="sub-l">'+esc(c.sub)+'</div>'+
+        '<div class="bon"><b class="num">'+c.bonuses+'</b><span>'+esc(c.unit)+'</span></div></button>'
+      ).join("")+'</div>'+
+      '<div class="note-card" style="margin-top:16px">Метка NFC на кассе партнёра открывает нужную карту лояльности — штрих-код сразу на экране, искать руками не нужно.</div>';
+  }
+
+  function renderPay(el) {
+    const acc = state.cards;
+    if (!acc.find(c => c.id === state.payCard)) state.payCard = acc[0].id;
+    el.innerHTML =
+      '<div class="page-head"><h1>Оплата</h1></div><div class="pay-stage pay-layout">'+
+      '<div class="pay-visual"><p class="page-sub" style="padding:0 0 8px">Поднесите телефон к терминалу</p>'+
+      '<div class="nfc-ring" id="nfc-ring"><div class="r"></div><div class="r"></div><div class="r"></div>'+
+      '<div class="nfc-core" id="nfc-core">'+ico("nfc",42)+'</div></div></div>'+
+      '<div class="pay-controls"><div class="pay-pick">'+acc.map(c =>
+        '<button class="'+(c.id===state.payCard?"on":"")+'" data-act="pick-pay" data-id="'+c.id+'">'+
+        '<div class="mini" style="background:'+CARD_STYLES[c.id].bg+'"></div><div style="flex:1"><b>'+esc(c.bank)+'</b>'+
+        '<div class="muted" style="font-size:12px">•• '+c.last4+' · '+fmt(c.balance, c.currency)+'</div></div>'+
+        (c.id===state.payCard ? ico("check",18) : "")+'</button>'
+      ).join("")+'</div>'+
+      '<button class="btn btn-primary" data-act="tap-nfc">Симулировать касание</button></div>'+
+      '<p class="disclaimer" style="margin-top:14px">Оплата проходит через банк или Google Pay. BelWallet не принимает платежи и не имеет лицензии на платёжные услуги — мы только выбираем карту и открываем оплату в банковском приложении.</p></div>';
+  }
+
+  function memberHTML(m) {
+    const isSelf = m.id === "self";
+    const accounts = isSelf
+      ? state.cards.map(c => ({ id: c.id, name: c.bank + " •• " + c.last4, shared: c.shared }))
+      : (m.accounts || []);
+    return '<div class="member"><div class="member-h"><div class="ava" style="background:'+m.color+'">'+esc(m.name[0])+'</div>'+
+      '<div style="flex:1"><b>'+esc(m.name)+'</b><div class="muted" style="font-size:12px">'+esc(m.role)+'</div></div></div>'+
+      '<div class="muted" style="font-size:11px;margin-bottom:6px">'+(isSelf ? "Какие мои карты видит семья" : "Какие карты открыты семье")+'</div>'+
+      '<div class="shares">'+accounts.map(a => '<button class="share-tog '+(a.shared?"on":"")+'" data-act="toggle-share" data-member="'+m.id+'" data-card="'+a.id+'">'+esc(a.name)+'</button>').join("")+'</div></div>';
+  }
+
+  function renderFamily(el) {
+    const members = state.family.members;
+    let familyTotal = state.cards.filter(c => c.shared).reduce((s,c) => s + toBYN(c.balance, c.currency), 0);
+    members.forEach(m => {
+      if (m.id === "self") return;
+      (m.accounts || []).forEach(a => { if (a.shared) familyTotal += toBYN(a.balance, a.currency); });
+    });
+    const cur = state.currency;
+    el.innerHTML =
+      '<div class="page-head"><h1>Семья</h1></div>'+
+      '<p class="page-sub">Общий бюджет по картам, которыми вы решили поделиться. Приглашение — по QR.</p>'+
+      '<div class="family-top">'+
+      '<div class="panel"><div class="k muted" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Общий бюджет семьи</div>'+
+      '<div class="bal-value num" style="font-size:clamp(26px,2vw + 14px,36px);color:var(--pine)">'+fmt(fromBYN(familyTotal,cur),cur)+'</div>'+
+      '<div class="muted" style="font-size:12px;margin-top:4px">'+members.length+' '+(members.length===1?"участник":"участника")+' · видны только выбранные карты</div></div>'+
+      '<div class="btn-row" style="padding:0 16px 12px">'+
+      '<button class="btn btn-primary" data-act="invite">Пригласить в семью</button>'+
+      '<button class="btn btn-ghost" data-act="scan-family">Сканировать QR</button></div>'+
+      '</div>'+
+      '<div class="block-h family-members-h" style="padding:0 16px"><h2>Участники</h2></div>'+
+      '<div class="family-members" style="padding:0 16px">'+members.map(m => memberHTML(m)).join("")+'</div>';
+  }
+
+  function renderSubs(el) {
+    el.innerHTML =
+      '<div class="page-head"><h1>Подписки</h1></div>'+
+      '<p class="page-sub">Нашли регулярные списания в операциях. Предупредим, если цена выросла или сервисом давно не пользовались.</p>'+
+      state.subscriptions.map(s => {
+        const grown = s.prev && s.amount > s.prev + 0.001;
+        const idle = s.lastUsed >= 45;
+        return '<div class="row"><div class="row-ic" style="background:#F3E7C9;color:#5C4714">'+s.name[0]+'</div>'+
+          '<div class="row-body"><div class="row-title">'+esc(s.name)+'</div>'+
+          '<div class="row-sub">'+s.period+' · следующее '+s.next+'</div>'+
+          (grown ? '<span class="warn-pill price">цена выросла · было '+fmt(s.prev,"BYN")+'</span>' : '')+
+          (idle ? '<span class="warn-pill idle">давно не пользовались · '+s.lastUsed+' дн.</span>' : '')+
+          '</div><div class="row-right num">'+fmt(s.amount,"BYN")+'</div></div>';
+      }).join("");
+  }
+
+  function renderSettings(el) {
+    el.innerHTML =
+      '<div class="page-head"><h1>Настройки</h1></div>'+
+      '<div class="note-card">Откуда данные. На старте BelWallet разбирает SMS и пуш-уведомления банков прямо на вашем телефоне — они никуда не уходят. Прямые интеграции с банками появятся позже, когда будет аудитория.</div>'+
+      '<div class="row" style="align-items:center"><div class="row-ic" style="background:var(--mint-2);color:var(--pine)">'+ico("pin")+'</div>'+
+      '<div class="row-body"><div class="row-title">Геолокация</div><div class="row-sub">Чтобы показывать карту магазина, когда вы рядом. Можно выключить в любой момент.</div></div>'+
+      '<button class="switch '+(state.geoConsent?"on":"")+'" data-act="tog" data-key="geoConsent" aria-pressed="'+state.geoConsent+'"><i></i></button></div>'+
+      '<div class="row" style="align-items:center"><div class="row-ic" style="background:var(--gold-2);color:#7A5A14">'+ico("info")+'</div>'+
+      '<div class="row-body"><div class="row-title">Персонализация рекламы</div><div class="row-sub">Рекламодатель видит только показ и клик, никогда — ваши траты и имя. Без платных тарифов для людей.</div></div>'+
+      '<button class="switch '+(state.adsConsent?"on":"")+'" data-act="tog" data-key="adsConsent" aria-pressed="'+state.adsConsent+'"><i></i></button></div>'+
+      '<div class="row" style="align-items:center"><div class="row-ic" style="background:var(--coral-2);color:var(--coral)">'+ico("bell")+'</div>'+
+      '<div class="row-body"><div class="row-title">Пуш о тратах</div><div class="row-sub">Сразу после списания — сумма и категория. Так проще заметить чужую операцию.</div></div>'+
+      '<button class="switch '+(state.notifOn?"on":"")+'" data-act="tog" data-key="notifOn" aria-pressed="'+state.notifOn+'"><i></i></button></div>'+
+      '<div class="panel" style="margin-top:8px"><div class="row-title">Банковские интеграции</div>'+
+      '<div class="row-sub" style="margin-top:6px">Скоро. Пока работаем через SMS и пуши на устройстве. Банки смогут подключиться как партнёры — без платы для вас.</div></div>'+
+      '<div style="padding:16px"><button class="btn btn-danger" data-act="reset">Сбросить демо-данные</button></div>';
+  }
+
+  function renderMore(el) {
+    el.innerHTML =
+      '<div class="page-head"><h1>Ещё</h1></div>'+
+      '<div class="tile-grid">'+
+      '<button class="tile" data-act="nav" data-to="family"><div class="tic" style="background:var(--mint-2);color:var(--pine)">'+ico("qr",20)+'</div><div><b>Семья</b><span>Общий бюджет по QR</span></div></button>'+
+      '<button class="tile" data-act="nav" data-to="subs"><div class="tic" style="background:var(--gold-2);color:#7A5A14">'+ico("sub",20)+'</div><div><b>Подписки</b><span>Нашли 4 регулярных</span></div></button>'+
+      '<button class="tile" data-act="nav" data-to="settings"><div class="tic" style="background:#D7E6EE;color:#2C5F7A">'+ico("gear",20)+'</div><div><b>Настройки</b><span>Данные и согласия</span></div></button>'+
+      '<button class="tile" data-act="notifs"><div class="tic" style="background:var(--coral-2);color:var(--coral)">'+ico("bell",20)+'</div><div><b>Уведомления</b><span>Пуши о тратах</span></div></button>'+
+      '</div>'+
+      '<div class="demo-box"><h3>Для защиты на конкурсе</h3>'+
+      '<p>Короткие демонстрации «вау-фишек», чтобы жюри не искало их по меню.</p>'+
+      '<button class="btn btn-gold" data-act="demo-push">Показать пуш о трате</button>'+
+      '<button class="btn btn-ghost" style="color:#F4F1EA;background:rgba(255,255,255,.08);border:0" data-act="geo-demo">Гео-пуш: вы рядом с Green</button></div>';
+  }
+
+  const RENDER = { home: renderHome, analytics: renderAnalytics, loyalty: renderLoyalty, pay: renderPay, family: renderFamily, subs: renderSubs, settings: renderSettings, more: renderMore };
+
+  function render() {
+    const s = state.screen;
+    $$(".screen").forEach(el => el.classList.toggle("active", el.id === "screen-" + s));
+    updateTabs();
+    $("#fab").hidden = s !== "home";
+    const fn = RENDER[s];
+    if (fn) fn($("#screen-" + s));
+    save();
+  }
+  function navigate(to) {
+    state.screen = to;
+    closeUI();
+    render();
+    const sc = $("#screen-" + to);
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function openAdd() {
+    const cats = allCats();
+    openSheet('<h3>Наличная трата</h3><div class="field"><label>Сумма, BYN</label><input id="add-amt" inputmode="decimal" placeholder="0,00"></div>'+
+      '<div class="field"><label>Категория</label><div class="cats" id="add-cats">'+
+      cats.map((c,i)=>'<button class="cat-chip '+(i===0?"on":"")+'" data-act="pick-cat" data-id="'+c.id+'">'+esc(c.name)+'</button>').join("")+
+      '</div></div><div class="field"><label>Комментарий</label><input id="add-note" placeholder="необязательно"></div>'+
+      '<button class="btn btn-primary" data-act="save-add">Добавить</button>');
+    setTimeout(() => { const i=$("#add-amt"); if (i) i.focus(); }, 350);
+    openAdd._cat = cats[0] && cats[0].id;
+  }
+  function saveAdd() {
+    const raw = (($("#add-amt") && $("#add-amt").value) || "").replace(",", ".").replace(/\s/g,"");
+    const amt = parseFloat(raw);
+    if (!amt || amt <= 0) { toast("Укажите сумму"); return; }
+    const cat = openAdd._cat || "other";
+    const note = (($("#add-note") && $("#add-note").value) || "").trim();
+    state.operations.unshift({ id: uid(), date: iso(now()), merchant: "Наличные", cat, amount: -Math.abs(amt), method: "cash", cardId: null, note, currency: "BYN" });
+    state.cash = Math.round((state.cash - Math.abs(amt)) * 100) / 100;
+    closeUI();
+    render();
+    showPush({ title: fmt(-Math.abs(amt), "BYN", {sign:true})+" · "+catName(cat), text: note || "Наличная трата добавлена в операции.", hint: "Если это были не вы — проверьте карту в приложении банка." });
+  }
+  function openPayday() {
+    const days = Array.from({length:28}, (_,i) => i+1);
+    openSheet('<h3>День зарплаты</h3><p class="page-sub" style="padding:0 0 12px">От этого зависит сумма «можно потратить сегодня»: остаток до зарплаты делим на число дней. Ближайшие подписки уже вычтены.</p>'+
+      '<div class="field"><label>Число месяца</label><select id="payday-sel">'+days.map(d=>'<option value="'+d+'" '+(d===state.payday?"selected":"")+'>'+d+'</option>').join("")+'</select></div>'+
+      '<button class="btn btn-primary" data-act="save-payday">Сохранить</button>');
+  }
+  function openLoyal(id) {
+    const c = state.loyalty.find(x => x.id === id);
+    if (!c) return;
+    openSheet('<h3>'+esc(c.brand)+'</h3><p class="muted" style="margin-top:-8px;margin-bottom:10px">'+esc(c.sub)+'</p>'+
+      '<div class="barcode-box">'+barcodeSVG(c.code)+'<div class="code">'+esc(c.code)+'</div></div>'+
+      '<div class="bonus-strip" style="margin:0 0 12px"><div class="k">Сейчас</div><div class="v num">'+c.bonuses+' <span style="font-size:12px;font-family:var(--font);font-weight:500">'+esc(c.unit)+'</span></div></div>'+
+      '<p class="disclaimer">Покажите штрих-код на кассе или поднесите телефон к NFC-метке магазина — карта откроется сама.</p>');
+  }
+  function openScanner(title, hint, onOk) {
+    const sc = $("#scanner");
+    sc.innerHTML = '<h3>'+esc(title)+'</h3><div class="viewfinder"></div><p class="muted" style="color:#bbb">'+esc(hint)+'</p>'+
+      '<button class="btn btn-ghost" style="width:auto;margin-top:auto;margin-bottom:40px;padding:0 24px;color:#fff;background:rgba(255,255,255,.08)" data-act="close-ui">Отмена</button>';
+    sc.classList.add("show");
+    $("#backdrop").classList.add("show");
+    setTimeout(() => { closeUI(); onOk(); }, 1600);
+  }
+  function scanLoyal() {
+    openScanner("Сканирование карты", "Наведите камеру на штрих-код", () => {
+      if (state.loyalty.some(c => c.id === "coffee2")) { toast("Карта уже добавлена"); return; }
+      state.loyalty.push({ id: "coffee2", brand: "CoffeeLab", sub: "Кофейня · гостевая", code: "CL-90821", bonuses: 3, unit: "из 6 чашек", theme: "linear-gradient(145deg,#3A2A22,#14100C 60%,#2A1C16)" });
+      save(); render(); toast("Карта CoffeeLab добавлена");
+    });
+  }
+  function scanFamily() {
+    openScanner("Сканировать QR семьи", "Наведите камеру на код приглашения", () => {
+      if (state.family.members.some(m => m.id === "maria")) { toast("Мария уже в семье"); return; }
+      state.family.members.push({
+        id: "maria", name: "Мария", role: "участница", color: "#7A4A32",
+        accounts: [
+          { id: "m1", name: "Беларусбанк •• 2201", shared: true, balance: 420, currency: "BYN" },
+          { id: "m2", name: "МТБанк •• 5508", shared: false, balance: 90, currency: "BYN" }
+        ]
+      });
+      save(); render(); toast("Мария присоединилась к семье");
+    });
+  }
+  function openInvite() {
+    openSheet('<h3>Пригласить в семью</h3><p class="page-sub" style="padding:0 0 10px">Покажите QR-код. Второй человек сканирует его в BelWallet и попадает в общий бюджет. Каждый сам решает, какие карты видны семье.</p>'+
+      '<div class="qr-box"><canvas id="qr-canvas" width="200" height="200"></canvas><div class="code">'+esc(state.family.code)+'</div></div>'+
+      '<button class="btn btn-ghost" data-act="close-ui">Закрыть</button>');
+    const cvs = $("#qr-canvas");
+    if (cvs) drawQR(cvs, state.family.code, { scale: 8, fg: "#10221B" });
+  }
+  function showGeoCard() {
+    const c = state.loyalty.find(x => x.id === "green");
+    openModal('<div style="display:flex;align-items:center;gap:8px;color:var(--pine);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">'+ico("pin",16)+' Гео</div>'+
+      '<h3 style="font-family:var(--display);letter-spacing:-.03em;margin-bottom:8px">Вы рядом с Green — вот ваша карта</h3>'+
+      '<button class="loyal-card" data-act="open-loyal" data-id="green" style="background:'+c.theme+';margin:8px 0 14px"><div class="brand-l">Green</div><div class="sub-l">Клубная карта</div><div class="bon"><b>'+c.bonuses+'</b><span>'+c.unit+'</span></div></button>'+
+      '<button class="btn btn-primary" data-act="open-loyal" data-id="green">Открыть штрих-код</button>');
+  }
+  function geoDemo() {
+    if (!state.geoConsent) {
+      openModal('<h3 style="font-family:var(--display);letter-spacing:-.03em;margin-bottom:8px">Нужна геолокация</h3>'+
+        '<p class="page-sub" style="padding:0 0 14px">Чтобы открывать карту магазина, когда вы рядом, включите геолокацию. Можно выключить в настройках в любой момент.</p>'+
+        '<button class="btn btn-primary" data-act="grant-geo">Включить и показать карту</button>'+
+        '<div class="btn-row"><button class="btn btn-ghost" data-act="close-ui">Не сейчас</button></div>');
+      return;
+    }
+    showGeoCard();
+  }
+  function tapNfc() {
+    const core = $("#nfc-core");
+    if (!core) return;
+    core.classList.add("ok");
+    core.innerHTML = ico("check", 42);
+    const card = state.cards.find(c => c.id === state.payCard);
+    setTimeout(() => {
+      toast("Оплата через " + (card ? card.bank : "банк") + " / Google Pay");
+      setTimeout(() => { if (state.screen==="pay") render(); }, 900);
+    }, 400);
+  }
+  function openNotifs() {
+    const list = state.notifications;
+    openSheet('<h3>Уведомления</h3>'+(list.length ? list.map(n =>
+      '<div class="op" style="margin-bottom:8px"><div class="op-ic" style="background:var(--mint-2);color:var(--pine)">'+ico("bell")+'</div>'+
+      '<div class="op-body"><div class="op-title">'+esc(n.title)+'</div><div class="op-sub">'+esc(n.text)+'</div>'+
+      (n.hint ? '<div class="hint" style="color:var(--coral);font-size:11px;font-weight:600;margin-top:4px">'+esc(n.hint)+'</div>' : '')+
+      '</div></div>').join("") : '<p class="muted">Пока пусто. Новый пуш появится после траты или по кнопке в разделе «Ещё».</p>')+
+      '<button class="btn btn-ghost" style="margin-top:12px" data-act="demo-push">Показать демо-пуш</button>');
+  }
+  function demoPush() {
+    closeUI();
+    showPush({ title: "−14,20 BYN · Такси", text: "Яндекс Go · только что", hint: "Если это были не вы — заблокируйте карту в приложении банка." });
+  }
+  function adInfo() {
+    openModal('<h3 style="font-family:var(--display);letter-spacing:-.03em;margin-bottom:8px">Как устроена реклама</h3>'+
+      '<p class="page-sub" style="padding:0 0 12px">Предложения подбираются на устройстве по вашим категориям трат. Рекламодатель получает только факт показа и клик — без имени, без списка операций, без сумм. Премиум-подписок в BelWallet нет и не будет: для людей сервис бесплатный.</p>'+
+      '<button class="btn btn-primary" data-act="close-ui">Понятно</button>');
+  }
+  function openNewCat() {
+    const colors = ["#2F6F4E","#8B5A2B","#2C5F7A","#D14F38","#7A4A32","#1A6B8A","#5C6B66","#C4A056"];
+    openSheet('<h3>Своя категория</h3><div class="field"><label>Название</label><input id="cat-name" placeholder="Например, Питомцы"></div>'+
+      '<div class="field"><label>Цвет</label><div class="cats" id="cat-colors">'+
+      colors.map((c,i)=>'<button class="cat-chip '+(i===0?"on":"")+'" data-act="pick-color" data-color="'+c+'" style="background:'+(i===0?c:"#fff")+';color:'+(i===0?"#fff":c)+';border-color:'+c+';width:36px;height:36px;padding:0;border-radius:50%"></button>').join("")+
+      '</div></div><div class="field"><label>Лимит в месяц, BYN</label><input id="cat-limit" inputmode="decimal" placeholder="необязательно"></div>'+
+      '<button class="btn btn-primary" data-act="save-cat">Создать</button>');
+    openNewCat._color = colors[0];
+  }
+  function openLimit(id) {
+    const c = allCats().find(x => x.id === id);
+    if (!c) return;
+    const cur = state.limits[id] || "";
+    openSheet('<h3>Лимит · '+esc(c.name)+'</h3><div class="field"><label>Сумма в месяц, BYN</label><input id="lim-val" inputmode="decimal" value="'+cur+'"></div>'+
+      '<button class="btn btn-primary" data-act="save-limit" data-id="'+id+'">Сохранить</button>');
+  }
+  function resetDemo() {
+    openModal('<h3 style="font-family:var(--display);letter-spacing:-.03em;margin-bottom:8px">Сбросить демо?</h3>'+
+      '<p class="page-sub" style="padding:0 0 12px">Вернём вымышленные счета, операции и семью к исходным данным. Онбординг откроется снова.</p>'+
+      '<button class="btn btn-danger" data-act="reset-yes">Сбросить</button>'+
+      '<div class="btn-row"><button class="btn btn-ghost" data-act="close-ui">Отмена</button></div>');
+  }
+
+  const ON_SLIDES = [
+    { k: "Мультибанкинг", t: "Все банки в одном кармане", p: "Беларусбанк, МТБанк, Приорбанк, Альфа-Банк — общий баланс в BYN, долларах, евро и рублях. Карты перелистываются, как в кошельке." },
+    { k: "Приватность", t: "Данные остаются на телефоне", p: "На старте разбираем SMS и пуши банков прямо на устройстве. Прямые интеграции с банками — следующий шаг, когда появится аудитория." },
+    { k: "Бесплатно для вас", t: "Платят банки и магазины", p: "Никаких премиум-тарифов. Магазины платят за карты лояльности и аккуратные предложения. Рекламодатель не видит ваши траты." }
+  ];
+  let onStep = 0;
+  function renderOnboard() {
+    const el = $("#onboard");
+    const last = onStep === ON_SLIDES.length - 1;
+    const s = ON_SLIDES[onStep];
+    el.innerHTML = '<div class="on-slide show">'+logoSvg(48)+'<div class="on-kicker" style="margin-top:28px">'+s.k+'</div><h2>'+s.t+'</h2><p>'+s.p+'</p>'+
+      (last ? '<div style="margin-top:24px"><label class="consent"><button class="switch '+(state.geoConsent?"on":"")+'" data-act="tog" data-key="geoConsent"><i></i></button><p>Геолокация — чтобы открывать карту лояльности у магазина</p></label>'+
+      '<label class="consent"><button class="switch '+(state.adsConsent?"on":"")+'" data-act="tog" data-key="adsConsent"><i></i></button><p>Персонализация рекламы — без передачи ваших трат рекламодателю</p></label></div>' : '')+
+      '</div><div class="on-dots">'+ON_SLIDES.map((_,i)=>'<i class="'+(i===onStep?"on":"")+'"></i>').join("")+'</div>'+
+      '<button class="btn btn-gold" data-act="on-next">'+(last ? "Начать" : "Дальше")+'</button>';
+    el.classList.add("show");
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+    const actions = {
+      nav: () => navigate(btn.dataset.to),
+      cur: () => { state.currency = btn.dataset.cur; render(); },
+      "open-add": openAdd,
+      "save-add": saveAdd,
+      "pick-cat": () => { openAdd._cat = btn.dataset.id; $$("#add-cats .cat-chip").forEach(x => x.classList.toggle("on", x === btn)); },
+      payday: openPayday,
+      "save-payday": () => { state.payday = +$("#payday-sel").value; closeUI(); render(); },
+      "open-loyal": () => { closeUI(); openLoyal(btn.dataset.id); },
+      "scan-loyal": scanLoyal,
+      "scan-family": scanFamily,
+      invite: openInvite,
+      "geo-demo": geoDemo,
+      "grant-geo": () => { state.geoConsent = true; save(); showGeoCard(); },
+      "pick-pay": () => { state.payCard = btn.dataset.id; render(); },
+      "tap-nfc": tapNfc,
+      notifs: openNotifs,
+      "demo-push": demoPush,
+      "ad-info": adInfo,
+      "new-cat": openNewCat,
+      "pick-color": () => {
+        openNewCat._color = btn.dataset.color;
+        $$("#cat-colors .cat-chip").forEach(x => {
+          const on = x === btn;
+          x.classList.toggle("on", on);
+          x.style.background = on ? x.dataset.color : "#fff";
+          x.style.color = on ? "#fff" : x.dataset.color;
+        });
+      },
+      "save-cat": () => {
+        const name = (($("#cat-name") && $("#cat-name").value) || "").trim();
+        if (!name) { toast("Напишите название"); return; }
+        const id = "c_" + uid();
+        const color = openNewCat._color || "#5C6B66";
+        const lim = parseFloat((($("#cat-limit") && $("#cat-limit").value) || "").replace(",", "."));
+        state.customCats.push({ id, name, color, bg: color + "22" });
+        if (lim > 0) state.limits[id] = lim;
+        closeUI(); render(); toast("Категория «" + name + "» создана");
+      },
+      "edit-limit": () => openLimit(btn.dataset.id),
+      "save-limit": () => {
+        const v = parseFloat((($("#lim-val") && $("#lim-val").value) || "").replace(",", "."));
+        if (v > 0) state.limits[btn.dataset.id] = v;
+        else delete state.limits[btn.dataset.id];
+        closeUI(); render();
+      },
+      "toggle-share": () => {
+        const mid = btn.dataset.member, cid = btn.dataset.card;
+        if (mid === "self") {
+          const c = state.cards.find(x => x.id === cid);
+          if (c) c.shared = !c.shared;
+        } else {
+          const m = state.family.members.find(x => x.id === mid);
+          const a = m && (m.accounts || []).find(x => x.id === cid);
+          if (a) a.shared = !a.shared;
+        }
+        render();
+      },
+      tog: () => {
+        state[btn.dataset.key] = !state[btn.dataset.key];
+        save();
+        if ($("#onboard").classList.contains("show")) renderOnboard();
+        else render();
+      },
+      reset: resetDemo,
+      "reset-yes": () => {
+        localStorage.removeItem(KEY);
+        state = defaultState();
+        onStep = 0;
+        closeUI();
+        render();
+        renderOnboard();
+        toast("Демо сброшено");
+      },
+      "close-ui": closeUI,
+      "on-next": () => {
+        if (onStep < ON_SLIDES.length - 1) { onStep++; renderOnboard(); }
+        else { state.onboarded = true; $("#onboard").classList.remove("show"); save(); render(); }
+      }
+    };
+    if (actions[act]) { e.preventDefault(); actions[act](); }
+  });
+
+  $("#push").addEventListener("click", () => $("#push").classList.remove("show"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeUI(); $("#push").classList.remove("show"); }
+  });
+
+  window.addEventListener("resize", updateTabs);
+  render();
+  if (!state.onboarded) renderOnboard();
+})();
+
+</script>
+</body>
+</html>

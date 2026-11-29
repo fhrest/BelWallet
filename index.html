@@ -881,6 +881,23 @@ button.row:active{transform:scale(.98)}
   .screen{max-width:1440px}
 }
 
+/* ===== Netlify badge: pinned top-right instead of bottom-right =====
+   Netlify adds this badge on free-plan sites and it can't be removed there.
+   Moving it to the top keeps the bottom tab bar and the "+" button uncovered.
+   --badge-space is a strip at the top of each screen so the header
+   buttons (bell, QR) sit below the badge rather than under it. */
+:root{--badge-space:48px}
+#nl-badge-frame{top:var(--safe-top) !important;bottom:auto !important}
+@media (max-width:767px){
+  .hero{padding-top:calc(16px + var(--safe-top) + var(--badge-space))}
+  .page-head{padding-top:calc(16px + var(--safe-top) + var(--badge-space))}
+  .push{top:calc(12px + var(--safe-top) + var(--badge-space))}
+}
+@media (min-width:768px){
+  .screen{padding-top:calc(12px + var(--badge-space))}
+  .push{top:calc(12px + var(--badge-space))}
+}
+
 </style>
 </head>
 
